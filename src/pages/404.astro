@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Icono from '../components/Icono.astro';
+---
+
+<Base titulo="Página no encontrada · Giano Montaño" descripcion="Esta página no existe.">
+  <main class="error">
+    <svg class="error-mapa" viewBox="0 0 300 160" aria-hidden="true">
+      <rect x="30" y="30" width="100" height="100" rx="18" fill="none" stroke="var(--linea)" stroke-width="1.5" />
+      <circle cx="80" cy="56" r="7" fill="var(--papel)" /><circle cx="104" cy="80" r="7" fill="var(--papel)" />
+      <circle cx="80" cy="104" r="7" fill="var(--papel)" /><circle cx="56" cy="80" r="7" fill="var(--papel)" />
+      <path d="M140 80 H210" stroke="var(--linea)" stroke-width="1.5" stroke-dasharray="6 5" />
+      <circle cx="245" cy="80" r="10" fill="var(--senal)" />
+    </svg>
+    <p class="error-cod dato">404</p>
+    <h1 class="error-t">Este punto se salió del mapa.</h1>
+    <p class="error-d">La página que buscas no existe o cambió de lugar.</p>
+    <a class="pildora llena" href="/"><Icono nombre="volver" />Volver al mapa</a>
+  </main>
+</Base>
+
+<style>
+  .error {
+    min-height: 100svh;
+    display: grid;
+    place-content: center;
+    justify-items: start;
+    gap: 14px;
+    padding: 32px 20px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .error-mapa {
+    width: 240px;
+    margin-bottom: 12px;
+  }
+  .error-cod {
+    color: var(--papel-2);
+  }
+  .error-t {
+    font-weight: 900;
+    font-size: clamp(36px, 7vw, 56px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .error-d {
+    color: var(--papel-2);
+    font-size: 17px;
+    margin-bottom: 8px;
+  }
+</style>

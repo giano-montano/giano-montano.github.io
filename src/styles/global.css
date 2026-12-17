@@ -1,0 +1,266 @@
+@import '@fontsource/schibsted-grotesk/latin-400.css';
+@import '@fontsource/schibsted-grotesk/latin-500.css';
+@import '@fontsource/schibsted-grotesk/latin-600.css';
+@import '@fontsource/schibsted-grotesk/latin-700.css';
+@import '@fontsource/schibsted-grotesk/latin-900.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+
+/* Tokens: identidad §16 */
+:root {
+  --noche: #0f172a;
+  --noche-2: #1e293b;
+  --linea: #334155;
+  --papel: #f1f5f9;
+  --papel-2: #94a3b8;
+  --papel-3: #cbd5e1;
+  --tinta: #0f172a;
+  --tinta-2: #475569;
+  --senal: #5eead4;
+  --senal-papel: #0f766e;
+  --r-pill: 999px;
+  --r-hoja: 14px;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --f-texto: 'Schibsted Grotesk', system-ui, sans-serif;
+  --f-dato: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* glifos: tinta = currentColor */
+  --glifo-acento: var(--senal);
+  --glifo-fondo: var(--noche);
+  --glifo-suave: var(--papel-2);
+
+  color-scheme: dark;
+}
+
+/* Dentro del papel, las ideas y la señal usan su variante oscura */
+.papel {
+  --i-agentes: #15803d;
+  --i-ia: #b91c1c;
+  --i-grafos: #1d4ed8;
+  --i-rag: #6d28d9;
+  --i-medir: #be185d;
+  --i-nube: #0369a1;
+  --i-cms: #854d0e;
+  --i-guiar: #c2410c;
+  --glifo-acento: var(--senal-papel);
+  --glifo-fondo: var(--papel);
+  --glifo-suave: var(--tinta-2);
+  background: var(--papel);
+  color: var(--tinta);
+  color-scheme: light;
+}
+
+/* Colores de idea: datos categóricos, su variante clara sobre el suelo.
+   Va después de .papel para que `.nocturno` la recupere dentro de una hoja. */
+:root,
+.nocturno {
+  --i-agentes: #86efac;
+  --i-ia: #fca5a5;
+  --i-grafos: #93c5fd;
+  --i-rag: #c4b5fd;
+  --i-medir: #f9a8d4;
+  --i-nube: #7dd3fc;
+  --i-cms: #fde68a;
+  --i-guiar: #fdba74;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 24px;
+}
+
+body {
+  margin: 0;
+  background: var(--noche);
+  color: var(--papel);
+  font: 400 16px/1.55 var(--f-texto);
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure,
+dl,
+dd {
+  margin: 0;
+}
+
+ul[class],
+ol[class] {
+  list-style: none;
+  padding: 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--senal);
+  outline-offset: 3px;
+}
+
+.papel :focus-visible {
+  outline-color: var(--senal-papel);
+}
+
+.sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.saltar {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 50;
+  padding: 10px 16px;
+  background: var(--papel);
+  color: var(--tinta);
+  border-radius: var(--r-pill);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.saltar:focus {
+  top: 16px;
+}
+
+/* Datos en mono */
+.dato {
+  font: 500 13px/1.4 var(--f-dato);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Botones y enlaces en píldora (radio 999) */
+.pildora {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--papel-2);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--papel);
+  font: 600 15px/1 var(--f-texto);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 120ms var(--ease),
+    color 120ms var(--ease),
+    border-color 120ms var(--ease);
+}
+
+.pildora:hover {
+  background: var(--papel);
+  color: var(--noche);
+  border-color: var(--papel);
+}
+
+.pildora.llena {
+  background: var(--papel);
+  color: var(--noche);
+  border-color: var(--papel);
+}
+
+.pildora.llena:hover {
+  background: transparent;
+  color: var(--papel);
+  border-color: var(--papel-2);
+}
+
+.papel .pildora {
+  border-color: var(--tinta-2);
+  color: var(--tinta);
+}
+
+.papel .pildora:hover {
+  background: var(--tinta);
+  color: var(--papel);
+  border-color: var(--tinta);
+}
+
+.papel .pildora.llena {
+  background: var(--tinta);
+  color: var(--papel);
+  border-color: var(--tinta);
+}
+
+.papel .pildora.llena:hover {
+  background: transparent;
+  color: var(--tinta);
+  border-color: var(--tinta-2);
+}
+
+.icono {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* Enlace de texto con flecha externa */
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.enlace:hover {
+  text-decoration-thickness: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@view-transition {
+  navigation: auto;
+}

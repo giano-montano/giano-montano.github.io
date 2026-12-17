@@ -1,0 +1,64 @@
+---
+import '../styles/global.css';
+import '../styles/sitio.css';
+import grotesk900 from '@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-900-normal.woff2?url';
+import grotesk400 from '@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-400-normal.woff2?url';
+import { sitio } from '../lib/sitio';
+
+interface Props {
+  titulo: string;
+  descripcion?: string;
+  /** Ruta de la imagen OG generada en el build, p. ej. /og/inicio.png */
+  og?: string;
+  clase?: string;
+}
+const { titulo, descripcion = sitio.descripcion, og = '/og/inicio.png', clase } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+const ogUrl = new URL(og, Astro.site);
+const personaLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: sitio.nombreCompleto,
+  jobTitle: sitio.titular,
+  url: Astro.site?.toString(),
+  email: `mailto:${sitio.correo}`,
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Pontificia Universidad Católica del Perú' },
+  sameAs: [sitio.github, sitio.linkedin],
+};
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={url} />
+    <link rel="alternate" hreflang="es" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#0F172A" />
+    <link rel="preload" href={grotesk900} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={grotesk400} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_PE" />
+    <meta property="og:site_name" content={sitio.nombre} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <script type="application/ld+json" set:html={JSON.stringify(personaLd)} />
+  </head>
+  <body class={clase}>
+    <slot />
+  </body>
+</html>
