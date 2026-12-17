@@ -268,7 +268,7 @@ const RADIO = 160;
  * está encima de un texto. Los textos con halo propio (bloques, nombres del SVG) no hace falta listarlos.
  */
 const TEXTOS = [...document.querySelectorAll<HTMLElement>(
-  '.hero .l, .hero .rol, .hero .tesis, .barra a, .b-t, .b-ficha, .b-dest, .pie-t, .tray-t, .est-fechas, .est-org, .est-rol, .est-res, .est-menores li, .cierre-t, .cierre-correo, .cierre-nav a'
+  '.hero .l, .hero .rol, .hero .tesis, .barra a, .b-t, .b-ficha, .b-dest, .pie-t, .tray-t, .est-fechas, .est-org, .est-rol, .est-res, .est-menores li, .sobre-txt p, .sobre-hechos li, .stack dt, .stack dd, .cierre-t, .cierre-correo, .cierre-nav a'
 )];
 const rango = document.createRange();
 const MARGEN_TXT = 10; // px alrededor de cada línea donde la linterna se va apagando
