@@ -1,0 +1,24 @@
+---
+import Icono from './Icono.astro';
+import { textoEnlace } from '../lib/textos';
+
+interface Props {
+  enlaces: { tipo: keyof typeof textoEnlace; url: string; texto?: string }[];
+  class?: string;
+}
+const { enlaces, class: cls } = Astro.props;
+---
+
+<ul class:list={['enlaces', cls]}>
+  {
+    enlaces.map((e) => (
+      <li>
+        <a class="enlace" href={e.url} target="_blank" rel="noopener">
+          {e.texto ?? textoEnlace[e.tipo]}
+          <Icono nombre="externo" />
+          <span class="sr">(se abre en otra pestaña)</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,122 @@
+---
+/**
+ * La hoja de un proyecto (identidad §9). Vive en #fichas; sin JS se lee ahí mismo,
+ * con JS se mueve al panel derecho al abrirla.
+ */
+import type { CollectionEntry } from 'astro:content';
+import Glifo from './Glifo.astro';
+import Medio from './Medio.astro';
+import Icono from './Icono.astro';
+import Enlaces from './Enlaces.astro';
+import Cifras from './Cifras.astro';
+import { tieneGlifo } from '../lib/glifos';
+import { nombreTipo } from '../lib/textos';
+
+interface Props {
+  proyecto: CollectionEntry<'proyectos'>;
+  ideas: CollectionEntry<'ideas'>[];
+  todos: CollectionEntry<'proyectos'>[];
+}
+const { proyecto: p, ideas, todos } = Astro.props;
+const d = p.data;
+const idea = (id: string) => ideas.find((i) => i.id === id)!;
+const conAbrir = todos.filter((q) => q.data.posicion || q.data.capitulo <= 3);
+const conexiones = d.ideas.map(({ idea: ref, porque }) => ({
+  idea: idea(ref.id),
+  porque,
+  otros: conAbrir.filter((q) => q.id !== p.id && q.data.ideas.some((i) => i.idea.id === ref.id)).slice(0, 4),
+}));
+const medio = d.medios[0];
+---
+
+<article class="hoja papel" id={`p-${p.id}`} data-p={p.id} data-cap={d.capitulo} aria-labelledby={`t-${p.id}`}>
+  <header class="hoja-cab">
+    <Glifo id={d.glifo} tipo={d.tipo} class="hoja-glifo" transicion={d.caso ? `g-${p.id}` : undefined} />
+    <div>
+      <p class="hoja-tipo dato">{nombreTipo[d.tipo]} · {d.contexto}</p>
+      <h2 class="hoja-titulo" id={`t-${p.id}`} tabindex="-1">{d.titulo}</h2>
+    </div>
+  </header>
+
+  {medio ? <Medio medio={medio} /> : tieneGlifo(d.glifo) && <Glifo id={d.glifo} tipo={d.tipo} marco={false} class="hoja-glifo-grande" />}
+
+  <p class="hoja-resumen">{d.resumen}</p>
+
+  <div class="hoja-bloques">
+    <section class="bloque mio">
+      <h3>Mi parte</h3>
+      <p>{d.miParte}</p>
+    </section>
+    {
+      d.elEquipo && (
+        <section class="bloque equipo">
+          <h3>Lo que hizo el equipo</h3>
+          <p>{d.elEquipo}</p>
+        </section>
+      )
+    }
+  </div>
+
+  {d.cifras.length > 0 && <Cifras cifras={d.cifras} />}
+
+  {
+    d.decision && (
+      <section class="hoja-sec">
+        <h3>Decisión clave</h3>
+        <p class="decision">{d.decision}</p>
+      </section>
+    )
+  }
+
+  {
+    d.limites && (
+      <section class="hoja-sec">
+        <h3>Límites</h3>
+        <p class="secundario">{d.limites}</p>
+      </section>
+    )
+  }
+
+  {
+    conexiones.length > 0 && (
+      <section class="hoja-sec">
+        <h3>Se conecta con</h3>
+        <ul class="conexiones">
+          {conexiones.map((c) => (
+            <li style={`--c:var(--i-${c.idea.data.color})`} data-idea={c.idea.id}>
+              <span class="conexion-idea">
+                <span class="punto" aria-hidden="true" />
+                {c.idea.data.titulo}
+              </span>
+              <span class="conexion-porque">{c.porque}</span>
+              {c.otros.length > 0 && (
+                <span class="conexion-otros">
+                  También en{' '}
+                  {c.otros.map((q, i) => (
+                    <>
+                      <a href={`#p-${q.id}`} data-abrir={q.id}>
+                        {q.data.corto ?? q.data.titulo}
+                      </a>
+                      {i < c.otros.length - 2 ? ', ' : i === c.otros.length - 2 ? ' y ' : ''}
+                    </>
+                  ))}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {d.enlaces.length > 0 && <Enlaces enlaces={d.enlaces} />}
+
+  {
+    d.caso && (
+      <a class="pildora llena hoja-caso" href={`/proyectos/${p.id}/`}>
+        Ver caso de estudio
+        <Icono nombre="siguiente" />
+      </a>
+    )
+  }
+</article>

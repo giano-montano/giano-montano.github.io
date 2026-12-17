@@ -1,0 +1,367 @@
+---
+import { getCollection, getEntries } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Mapa from '../components/Mapa.astro';
+import Hoja from '../components/Hoja.astro';
+import Glifo from '../components/Glifo.astro';
+import Icono from '../components/Icono.astro';
+import Enlaces from '../components/Enlaces.astro';
+import Contacto from '../components/Contacto.astro';
+import { sitio, agentes, capitulos, sobreMi, stack } from '../lib/sitio';
+import { cajaDe } from '../lib/mapa';
+import foto from '../assets/giano.jpg';
+
+const proyectos = (await getCollection('proyectos')).sort((a, b) => a.data.capitulo - b.data.capitulo || a.data.orden - b.data.orden);
+const ideas = (await getCollection('ideas')).sort((a, b) => a.data.orden - b.data.orden);
+const experiencia = (await getCollection('experiencia')).sort((a, b) => a.data.orden - b.data.orden);
+const logros = (await getCollection('logros')).sort((a, b) => a.data.orden - b.data.orden);
+const comunidad = (await getCollection('comunidad')).sort((a, b) => a.data.orden - b.data.orden);
+const logrosConProyecto = await Promise.all(
+  logros.map(async (l) => ({ ...l, proyecto: l.data.proyecto ? (await getEntries([l.data.proyecto]))[0] : null })),
+);
+
+const delCapitulo = (n: number) => proyectos.filter((p) => p.data.capitulo === n);
+/** Con hoja propia: todo lo que está en el mapa. El resto va como lista. */
+const conHoja = proyectos.filter((p) => p.data.posicion);
+const enLista = proyectos.filter((p) => !p.data.posicion);
+const porId = Object.fromEntries(proyectos.map((p) => [p.id, p]));
+
+const recorte = (n: number, etiqueta: string) => {
+  const ps = delCapitulo(n).filter((p) => p.data.posicion);
+  return ps.length ? { ids: ps.map((p) => p.id), viewBox: cajaDe(ps), etiqueta } : null;
+};
+const cap = Object.fromEntries(capitulos.map((c) => [c.n, c]));
+const ideasConProyectos = ideas.map((i) => ({
+  idea: i,
+  proyectos: proyectos.filter((p) => p.data.ideas.some((x) => x.idea.id === i.id)).map((p) => ({ p, porque: p.data.ideas.find((x) => x.idea.id === i.id)!.porque })),
+}));
+---
+
+<Base titulo="Giano Montaño · Full Stack & AI Engineering" clase="pagina-inicio">
+  <a class="saltar" href="#carril">Saltar al contenido</a>
+
+  <div class="inicio">
+    <div class="escena" id="escena">
+      <header class="cabecera">
+        <p class="cabecera-rol"><b>{sitio.titular}</b> · {sitio.formacion}</p>
+        <Contacto clase="cabecera-nav" />
+        <ul class="leyenda-ideas" aria-label="Ideas que se repiten en mis proyectos">
+          {ideas.map((i) => <li style={`--c:var(--i-${i.data.color})`}><span class="punto" aria-hidden="true" />{i.data.titulo}</li>)}
+        </ul>
+      </header>
+
+      <div class="mapa-caja" id="mapa-caja" data-cap="0">
+        <Mapa proyectos={proyectos} ideas={ideas} id="mapa" />
+        <div class="centro">
+          <h1 class="nombre">Giano<br />Montaño</h1>
+          <p class="tesis">{sitio.tesis}</p>
+          <p class="linea-base">{sitio.linea}</p>
+        </div>
+        <div class="rotulo-nodo papel" id="rotulo" aria-hidden="true" hidden>
+          <p class="rotulo-cab"><span class="rotulo-t"></span><span class="rotulo-a">Abrir</span></p>
+          <ul class="rotulo-ideas"></ul>
+        </div>
+      </div>
+    </div>
+
+    <main class="carril" id="carril" tabindex="-1">
+      <!-- 0 · Portada: cómo trabajo con agentes, visible sin scroll -->
+      <section class="cap" data-cap="0" aria-labelledby="cap-0-t">
+        <div class="hoja-cap papel">
+          <p class="cap-kicker">Cómo trabajo con agentes de IA</p>
+          <h2 class="cap-titulo grande" id="cap-0-t">{agentes.tesis}</h2>
+          <ol class="agentes">
+            {
+              agentes.puntos.map((a) => (
+                <li>
+                  <h3>{a.titulo}</h3>
+                  <p>
+                    {a.texto}
+                    {a.proyecto && (
+                      <>
+                        {' '}
+                        <a href={`#p-${a.proyecto}`} data-abrir={a.proyecto} class="abrir-texto">
+                          Abrir {porId[a.proyecto].data.corto ?? porId[a.proyecto].data.titulo}
+                        </a>
+                      </>
+                    )}
+                  </p>
+                </li>
+              ))
+            }
+          </ol>
+          <a class="enlace" href={agentes.evidencia.url} target="_blank" rel="noopener">
+            {agentes.evidencia.texto}
+            <Icono nombre="externo" /><span class="sr">(se abre en otra pestaña)</span>
+          </a>
+          <p class="cap-pista">Cada forma es un proyecto, y el punto verde agua en su esquina dice que estuve ahí. Cada punto de color es una idea que se repite. Toca un proyecto para ver qué hice.</p>
+        </div>
+      </section>
+
+      <!-- 1 a 3 · capítulos con grupos en el mapa -->
+      {
+        [1, 2, 3].map((n) => {
+          const r = recorte(n, `Mapa: ${cap[n].titulo.toLowerCase()}`);
+          return (
+            <section class="cap" data-cap={n} id={cap[n].id} aria-labelledby={`cap-${n}-t`}>
+              {r && <Mapa proyectos={proyectos} ideas={ideas} recorte={r} />}
+              <div class="hoja-cap papel">
+                <p class="cap-num dato">{n}</p>
+                <h2 class="cap-titulo" id={`cap-${n}-t`}>{cap[n].titulo}</h2>
+                <p class="cap-bajada">{cap[n].bajada}</p>
+                <ul class="tarjetas">
+                  {delCapitulo(n).map((p) => (
+                    <li>
+                      <a class="tarjeta" href={`#p-${p.id}`} data-abrir={p.id}>
+                        <Glifo id={p.data.glifo} tipo={p.data.tipo} class="tarjeta-glifo" />
+                        <span class="tarjeta-texto">
+                          <span class="tarjeta-t">{p.data.titulo}</span>
+                          <span class="tarjeta-k dato">{p.data.ficha ?? p.data.contexto}</span>
+                          {p.data.destacado ? <span class="tarjeta-destacado">{p.data.destacado}</span> : <span class="tarjeta-r">{p.data.resumen}</span>}
+                        </span>
+                        <span class="tarjeta-abrir">
+                          Abrir <Icono nombre="siguiente" />
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                {n === 2 && (
+                  <>
+                    <h3 class="cap-sub">Además, en comunidad</h3>
+                    <ul class="lista-simple">
+                      {comunidad.map((c) => (
+                        <li>
+                          <span class="ls-t">{c.data.titulo}</span> <span class="dato ls-f">{c.data.fecha}</span>
+                          <span class="ls-d">{c.data.detalle}</span>
+                          {c.data.enlace && <Enlaces enlaces={[c.data.enlace]} class="ls-enlaces" />}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            </section>
+          );
+        })
+      }
+
+      <!-- 4 · Ideas que se repiten -->
+      <section class="cap" data-cap="4" id="ideas" aria-labelledby="cap-4-t">
+        <div class="hoja-cap papel">
+          <p class="cap-num dato">4</p>
+          <h2 class="cap-titulo" id="cap-4-t">{cap[4].titulo}</h2>
+          <p class="cap-bajada">{cap[4].bajada}</p>
+          <div class="chips-ideas" role="group" aria-label="Ideas" hidden>
+            {
+              ideas.map((i) => (
+                <button type="button" class="chip-idea" data-idea={i.id} aria-pressed="false" style={`--c:var(--i-${i.data.color})`}>
+                  <span class="punto" aria-hidden="true" />
+                  {i.data.titulo}
+                </button>
+              ))
+            }
+          </div>
+          <div class="ideas-lista">
+            {
+              ideasConProyectos.map(({ idea, proyectos: ps }) => (
+                <section class="idea" data-idea={idea.id} style={`--c:var(--i-${idea.data.color})`} aria-labelledby={`idea-${idea.id}`}>
+                  <h3 id={`idea-${idea.id}`}>
+                    <span class="punto" aria-hidden="true" />
+                    {idea.data.titulo}
+                  </h3>
+                  <p class="idea-resumen">{idea.data.resumen}</p>
+                  <ul class="idea-proyectos">
+                    {ps.map(({ p, porque }) => (
+                      <li>
+                        {p.data.posicion ? (
+                          <a href={`#p-${p.id}`} data-abrir={p.id}>
+                            {p.data.titulo}
+                          </a>
+                        ) : (
+                          <b>{p.data.titulo}</b>
+                        )}
+                        <span class="porque">{porque}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 · También construí -->
+      <section class="cap" data-cap="5" id="tambien" aria-labelledby="cap-5-t">
+        <div class="hoja-cap papel">
+          <p class="cap-num dato">5</p>
+          <h2 class="cap-titulo" id="cap-5-t">{cap[5].titulo}</h2>
+          <p class="cap-bajada">{cap[5].bajada}</p>
+          <ul class="tarjetas compactas">
+            {
+              delCapitulo(5)
+                .filter((p) => p.data.posicion)
+                .map((p) => (
+                  <li>
+                    <a class="tarjeta" href={`#p-${p.id}`} data-abrir={p.id}>
+                      <Glifo id={p.data.glifo} tipo={p.data.tipo} class="tarjeta-glifo" />
+                      <span class="tarjeta-texto">
+                        <span class="tarjeta-t">{p.data.titulo}</span>
+                        <span class="tarjeta-r">{p.data.resumen}</span>
+                      </span>
+                      <span class="tarjeta-abrir">
+                        Abrir <Icono nombre="siguiente" />
+                      </span>
+                    </a>
+                  </li>
+                ))
+            }
+          </ul>
+          <h3 class="cap-sub">Y además</h3>
+          <ul class="lista-simple">
+            {
+              enLista.map((p) => (
+                <li>
+                  <span class="ls-t">{p.data.titulo}</span> <span class="dato ls-f">{p.data.contexto}</span>
+                  <span class="ls-d">{p.data.resumen}</span>
+                  <span class="ls-d ls-mio">
+                    <b>Mi parte:</b> {p.data.miParte}
+                    {p.data.elEquipo && <> {p.data.elEquipo}</>}
+                    {p.data.limites && <> {p.data.limites}</>}
+                  </span>
+                  {p.data.enlaces.length > 0 && <Enlaces enlaces={p.data.enlaces} class="ls-enlaces" />}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <!-- 6 · Trayectoria y logros -->
+      <section class="cap" data-cap="6" id="trayectoria" aria-labelledby="cap-6-t">
+        <div class="hoja-cap papel">
+          <p class="cap-num dato">6</p>
+          <h2 class="cap-titulo" id="cap-6-t">{cap[6].titulo}</h2>
+          <ol class="linea-tiempo">
+            {
+              experiencia.map((e) => (
+                <li>
+                  <p class="lt-fecha dato">
+                    {e.data.desde === e.data.hasta ? e.data.desde : `${e.data.desde} – ${e.data.hasta}`}
+                  </p>
+                  <h3 class="lt-t">
+                    {e.data.organizacion} <span class="lt-rol">· {e.data.rol}</span>
+                  </h3>
+                  <p class="lt-d">{e.data.resumen}</p>
+                  {e.data.proyectos.length > 0 && (
+                    <p class="lt-p">
+                      {e.data.proyectos
+                        .map((r) => porId[r.id])
+                        .filter((p) => p?.data.posicion)
+                        .map((p, i, arr) => (
+                          <>
+                            <a href={`#p-${p.id}`} data-abrir={p.id}>
+                              {p.data.corto ?? p.data.titulo}
+                            </a>
+                            {i < arr.length - 1 ? ' · ' : ''}
+                          </>
+                        ))}
+                    </p>
+                  )}
+                  {e.data.enlace && <Enlaces enlaces={[e.data.enlace]} class="ls-enlaces" />}
+                </li>
+              ))
+            }
+          </ol>
+          <h3 class="cap-sub">Logros</h3>
+          <ul class="lista-simple">
+            {
+              logrosConProyecto.map((l) => (
+                <li>
+                  <span class="ls-t">{l.data.titulo}</span> <span class="dato ls-f">{l.data.fecha}</span>
+                  <span class="ls-d">{l.data.detalle}</span>
+                  {l.proyecto?.data.posicion && (
+                    <a class="abrir-texto" href={`#p-${l.proyecto.id}`} data-abrir={l.proyecto.id}>
+                      Abrir {l.proyecto.data.titulo}
+                    </a>
+                  )}
+                  {l.data.enlace && <Enlaces enlaces={[l.data.enlace]} class="ls-enlaces" />}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <!-- 7 · Sobre mí -->
+      <section class="cap" data-cap="7" id="sobre-mi" aria-labelledby="cap-7-t">
+        <div class="hoja-cap papel">
+          <p class="cap-num dato">7</p>
+          <h2 class="cap-titulo" id="cap-7-t">{cap[7].titulo}</h2>
+          <figure class="foto">
+            <Image src={foto} alt="Giano Montaño, sonriendo, con camisa blanca a rayas." widths={[336, 672]} sizes="(max-width: 1099px) 60vw, 336px" format="webp" quality={80} loading="lazy" />
+          </figure>
+          <p class="sobre-intro">{sobreMi.intro}</p>
+          <p class="sobre-ciudad">{sobreMi.ciudad}</p>
+          <ul class="lista-simple">
+            {
+              sobreMi.hechos.map((h) => (
+                <li>
+                  <span class="ls-t">{h.titulo}</span>
+                  <span class="ls-d">{h.detalle}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <aside class="panel papel" id="panel" aria-label="Proyecto abierto" hidden>
+      <div class="panel-barra">
+        <button type="button" class="panel-boton" data-ir="-1" aria-label="Proyecto anterior"><Icono nombre="anterior" /></button>
+        <span class="panel-pos dato" aria-live="polite"></span>
+        <button type="button" class="panel-boton" data-ir="1" aria-label="Proyecto siguiente"><Icono nombre="siguiente" /></button>
+        <button type="button" class="panel-boton panel-cerrar" aria-label="Cerrar el proyecto"><Icono nombre="cerrar" /></button>
+      </div>
+      <div class="panel-cuerpo"></div>
+    </aside>
+  </div>
+
+  <section class="fichas" id="fichas" aria-labelledby="fichas-t">
+    <h2 class="fichas-titulo" id="fichas-t">Proyectos, uno por uno</h2>
+    <div class="fichas-grilla">
+      {conHoja.map((p) => <Hoja proyecto={p} ideas={ideas} todos={proyectos} />)}
+    </div>
+  </section>
+
+  <footer class="cierre papel" id="contacto">
+    <div class="cierre-in">
+      <div class="cierre-contacto">
+        <h2 class="cierre-t">Hablemos</h2>
+        <p>Busco un rol full stack o de ingeniería de IA en un producto con usuarios reales. Escríbeme a <a href={`mailto:${sitio.correo}`}>{sitio.correo}</a>.</p>
+        <Contacto clase="cierre-nav" />
+      </div>
+      <div class="cierre-stack">
+        <h2 class="cierre-t2">Con qué trabajo</h2>
+        <dl class="stack">
+          {
+            stack.map((g) => (
+              <div>
+                <dt>{g.grupo}</dt>
+                <dd>{g.items.join(' · ')}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+    <p class="cierre-pie dato">
+      Hecho con Astro, sin frameworks de UI. <a href={sitio.repo} target="_blank" rel="noopener">Código del sitio</a>
+    </p>
+  </footer>
+
+  <script src="../scripts/inicio.ts"></script>
+</Base>

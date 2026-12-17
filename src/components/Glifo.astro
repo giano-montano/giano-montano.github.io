@@ -1,0 +1,40 @@
+---
+import { glifo } from '../lib/glifos';
+import { contorno } from '../lib/mapa';
+
+interface Props {
+  id?: string;
+  tipo: 'comunidad' | 'equipo' | 'investigacion' | 'cliente' | 'documento';
+  /** Dibuja la forma del tipo alrededor del glifo. */
+  marco?: boolean;
+  class?: string;
+  /** view-transition-name, para pasar del nodo a la cabecera del caso. */
+  transicion?: string;
+  titulo?: string;
+}
+const { id, tipo, marco = true, class: cls, transicion, titulo } = Astro.props;
+const dibujo = glifo(id);
+const forma = marco ? contorno(tipo, 0, 0, 46, 'glifo-marco') : '';
+---
+
+<svg
+  class:list={['glifo', cls]}
+  viewBox="-50 -50 100 100"
+  aria-hidden={titulo ? undefined : 'true'}
+  role={titulo ? 'img' : undefined}
+  aria-label={titulo}
+  style={transicion ? `view-transition-name:${transicion}` : undefined}
+  set:html={forma + `<g transform="scale(${marco ? 0.72 : 1})">${dibujo}</g>`}
+/>
+
+<style>
+  .glifo {
+    overflow: visible;
+  }
+  .glifo :global(.glifo-marco) {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    opacity: 0.55;
+  }
+</style>

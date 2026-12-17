@@ -1,0 +1,164 @@
+---
+/**
+ * Medios de una hoja (identidad §9): captura en marco de navegador, video con póster
+ * (el iframe se carga solo al hacer clic) o diagrama. Sin medio, el glifo en grande.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icono from './Icono.astro';
+
+type MedioDato =
+  | { tipo: 'captura'; archivo: string; alt: string; dominio: string; nota?: string }
+  | { tipo: 'video'; youtube: string; poster: string; titulo: string; vertical?: boolean }
+  | { tipo: 'diagrama'; archivo: string; alt: string; pie?: string };
+
+interface Props {
+  medio: MedioDato;
+  /** Ancho de la columna donde va, para elegir los tamaños. */
+  ancho?: number;
+  prioridad?: boolean;
+}
+const { medio, ancho = 400, prioridad = false } = Astro.props;
+const archivos = import.meta.glob<{ default: ImageMetadata }>('../assets/medios/*.{png,jpg,jpeg,webp}', { eager: true });
+const img = (nombre: string) => {
+  const m = archivos[`../assets/medios/${nombre}`];
+  if (!m) throw new Error(`Falta el medio src/assets/medios/${nombre}`);
+  return m.default;
+};
+const anchos = [ancho, ancho * 2].map(Math.round);
+const sizes = `(max-width: 1099px) 100vw, ${ancho}px`;
+const carga = prioridad ? 'eager' : 'lazy';
+---
+
+{
+  medio.tipo === 'captura' && (
+    <figure class="medio marco">
+      <div class="marco-barra">
+        <svg class="marco-puntos" viewBox="0 0 34 8" aria-hidden="true"><circle cx="4" cy="4" r="3.5" /><circle cx="17" cy="4" r="3.5" /><circle cx="30" cy="4" r="3.5" /></svg>
+        <span class="dato">{medio.dominio}</span>
+      </div>
+      <Image src={img(medio.archivo)} alt={medio.alt} widths={anchos} sizes={sizes} loading={carga} format="webp" quality={82} />
+      {medio.nota && <figcaption class="marco-nota dato">{medio.nota}</figcaption>}
+    </figure>
+  )
+}
+{
+  medio.tipo === 'video' && (
+    <figure class:list={['medio', 'video', { vertical: medio.vertical }]}>
+      <a class="video-poster" href={`https://www.youtube.com/watch?v=${medio.youtube}`} data-yt={medio.youtube} data-titulo={medio.titulo} target="_blank" rel="noopener">
+        <Image src={img(medio.poster)} alt="" widths={anchos} sizes={sizes} loading={carga} format="webp" quality={78} />
+        <span class="video-play">
+          <Icono nombre="play" />
+          <span>Ver video</span>
+        </span>
+        <span class="sr">{medio.titulo} (YouTube)</span>
+      </a>
+    </figure>
+  )
+}
+{
+  medio.tipo === 'diagrama' && (
+    <figure class="medio diagrama">
+      <a href={img(medio.archivo).src} target="_blank" rel="noopener" class="diagrama-img">
+        <Image src={img(medio.archivo)} alt={medio.alt} widths={anchos} sizes={sizes} loading={carga} format="webp" quality={88} />
+      </a>
+      {medio.pie && <figcaption class="dato">{medio.pie}</figcaption>}
+    </figure>
+  )
+}
+
+<style>
+  .medio {
+    margin: 0;
+  }
+  .marco {
+    max-width: fit-content;
+    border: 1px solid var(--papel-3);
+    background: #fff;
+  }
+  .marco-barra {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 30px;
+    padding: 0 10px;
+    border-bottom: 1px solid var(--papel-3);
+    background: var(--papel);
+    color: var(--tinta-2);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .marco-barra .dato {
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .marco-puntos {
+    flex: none;
+    width: 34px;
+    height: 8px;
+    fill: var(--papel-3);
+  }
+  .marco img,
+  .video img,
+  .diagrama img {
+    width: 100%;
+  }
+  .marco-nota {
+    padding: 6px 10px;
+    border-top: 1px solid var(--papel-3);
+    background: var(--papel);
+    color: var(--tinta-2);
+    font-size: 12px;
+  }
+  .video-poster {
+    position: relative;
+    display: block;
+    border: 1px solid var(--papel-3);
+    background: var(--tinta);
+    overflow: hidden;
+  }
+  .video.vertical .video-poster {
+    max-width: 260px;
+  }
+  .video-play {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px 0 14px;
+    border-radius: var(--r-pill);
+    background: var(--papel);
+    color: var(--tinta);
+    font-weight: 700;
+    font-size: 15px;
+    transition: background-color 120ms var(--ease), color 120ms var(--ease);
+  }
+  .video-poster:hover .video-play {
+    background: var(--tinta);
+    color: var(--papel);
+  }
+  .video :global(iframe) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+  }
+  .video.vertical :global(iframe) {
+    max-width: 260px;
+    aspect-ratio: 9 / 16;
+  }
+  .diagrama-img {
+    display: block;
+    border: 1px solid var(--papel-3);
+    background: #fff;
+  }
+  .diagrama figcaption {
+    margin-top: 6px;
+    color: var(--tinta-2);
+    font-size: 12px;
+  }
+</style>
