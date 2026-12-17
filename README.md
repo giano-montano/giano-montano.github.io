@@ -58,4 +58,11 @@ La identidad visual está en [`DESIGN.md`](DESIGN.md): color, tipografía, forma
 
 ## Licencia
 
-© 2026 Giano Montaño. Todos los derechos reservados, código y contenido (textos, capturas, CV y foto).
+**El código es libre, el contenido es mío.**
+
+| Qué | Dónde | Licencia |
+|---|---|---|
+| Código: componentes, geometría del mapa, glifos, estilos, scripts y QA | todo lo demás | [MIT](LICENSE) |
+| Contenido: textos, datos de los proyectos, capturas, CV y foto | `src/content/`, `src/assets/`, `public/cv.pdf` | © 2026 Giano Montaño, todos los derechos reservados |
+
+Si quieres usar este sitio como base para el tuyo, adelante: toma el código, cambia el contenido por el tuyo y mantén el aviso de la licencia MIT.
