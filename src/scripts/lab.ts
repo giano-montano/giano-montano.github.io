@@ -124,7 +124,7 @@ function enfocar(f: Foco) {
   const ideasActivas = f?.tipo === 'i' ? [f.id] : nd?.ideas ?? cu?.ideas ?? [];
   for (const c of cuentas) c.el.classList.toggle('activa', !!fijo && fijo.tipo === 'p' && fijo.id === c.id);
   lienzo.classList.toggle('foco', !!f);
-  document.querySelectorAll<SVGGElement>('.hilo-g').forEach((g) => g.classList.toggle('activo', ideasActivas.includes(g.dataset.idea!)));
+  document.querySelectorAll<SVGElement>('.hilo-g, .hilo-etq').forEach((g) => g.classList.toggle('activo', ideasActivas.includes(g.dataset.idea!)));
   for (const o of nodos) {
     o.el.classList.toggle('vecino', !!f && o !== nd && o.ideas.some((i) => ideasActivas.includes(i)));
     o.el.classList.toggle('abierto', !!fijo && fijo.tipo === 'p' && o.el.dataset.id === fijo.id);
@@ -149,8 +149,8 @@ cuentas.forEach((c) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir({ tipo: 'p', id: c.id }); }
   });
 });
-document.querySelectorAll<SVGPathElement>('.hilo-hit, .hilo-etq').forEach((h) => {
-  const idea = (h.closest('.hilo-g') as SVGGElement).dataset.idea!;
+document.querySelectorAll<SVGElement>('.hilo-hit, .hilo-etq').forEach((h) => {
+  const idea = h.dataset.idea!;
   h.addEventListener('pointerenter', () => { if (!fijo) enfocar({ tipo: 'i', id: idea }); });
   h.addEventListener('pointerleave', () => enfocar(null));
   h.addEventListener('click', () => abrir({ tipo: 'i', id: idea }));
@@ -261,6 +261,40 @@ document.addEventListener('pointerleave', () => { mx = my = -999; });
 
 const PASO = 24;
 const RADIO = 160;
+
+/**
+ * El texto se protege de la linterna: los puntos encendidos se apagan sobre las líneas de texto
+ * cercanas al cursor (y se atenúan al acercarse a ellas), y la linterna entera baja cuando el cursor
+ * está encima de un texto. Los textos con halo propio (bloques, nombres del SVG) no hace falta listarlos.
+ */
+const TEXTOS = [...document.querySelectorAll<HTMLElement>(
+  '.hero .l, .hero .rol, .hero .tesis, .barra a, .b-t, .b-ficha, .b-dest, .pie-t, .tray-t, .est-fechas, .est-org, .est-rol, .est-res, .est-menores li, .cierre-t, .cierre-correo, .cierre-nav a'
+)];
+const rango = document.createRange();
+const MARGEN_TXT = 10; // px alrededor de cada línea donde la linterna se va apagando
+function lineasCerca(): DOMRect[] {
+  const lineas: DOMRect[] = [];
+  const m = RADIO + MARGEN_TXT;
+  for (const el of TEXTOS) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom < my - m || r.top > my + m || r.right < mx - m || r.left > mx + m) continue;
+    rango.selectNodeContents(el);
+    for (const l of rango.getClientRects()) if (l.width > 0 && l.height > 0) lineas.push(l);
+  }
+  return lineas;
+}
+/** Distancia de un punto al rectángulo más cercano (0 si cae dentro). */
+function distTexto(x: number, y: number, lineas: DOMRect[]) {
+  let d = Infinity;
+  for (const l of lineas) {
+    const dx = Math.max(l.left - x, 0, x - l.right), dy = Math.max(l.top - y, 0, y - l.bottom);
+    d = Math.min(d, Math.hypot(dx, dy));
+    if (d === 0) break;
+  }
+  return d;
+}
+let fuerza = 1; // intensidad de la linterna: baja sobre el texto
+
 function dibujarReticula(conexion: { x: number; y: number; r: number } | null) {
   const w = innerWidth, h = innerHeight;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -284,8 +318,12 @@ function dibujarReticula(conexion: { x: number; y: number; r: number } | null) {
   for (let y = oy5; y < h + PASO * 5; y += PASO * 5)
     for (let x = ox; x < w; x += PASO * 5) { ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.moveTo(x, y - 5); ctx.lineTo(x, y + 5); }
   ctx.stroke();
-  // linterna
-  for (const [x, y, k] of cerca) {
+  // linterna, apagada sobre el texto
+  const lineas = cerca.length ? lineasCerca() : [];
+  fuerza += ((distTexto(mx, my, lineas) === 0 ? 0.45 : 1) - fuerza) * 0.12;
+  for (const [x, y, k0] of cerca) {
+    const k = k0 * fuerza * Math.min(1, distTexto(x, y, lineas) / MARGEN_TXT);
+    if (k < 0.04) { ctx.globalAlpha = 1; ctx.fillStyle = colores.linea; ctx.fillRect(x - 0.9, y - 0.9, 1.8, 1.8); continue; }
     ctx.globalAlpha = 0.35 + k * 0.65;
     ctx.fillStyle = k > 0.45 ? colores.acento : colores.tinta;
     const s = 1.8 + k * 2.4;
@@ -349,7 +387,7 @@ function moverCursor() {
     ts = 0.84; modo = 'media'; texto = (media as HTMLElement).dataset.etq || 'ver'; k = 0.22;
   } else if (hilo) {
     ts = 0.12; modo = 'hilo'; texto = hilo.dataset.titulo || hilo.textContent || ''; k = 0.35;
-    cursor.style.setProperty('--c-idea', getComputedStyle(hilo.parentElement!).getPropertyValue('--c'));
+    cursor.style.setProperty('--c-idea', getComputedStyle(hilo).getPropertyValue('--c'));
   } else if (enlace) {
     ts = 0.5; modo = 'enlace';
   }

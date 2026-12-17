@@ -84,7 +84,7 @@ main, .barra { position: relative; z-index: 1; }
 .hilo-etq { cursor: pointer; fill: var(--c); font-size: 11.5px; paint-order: stroke; stroke: var(--suelo); stroke-width: 5px; stroke-linejoin: round; opacity: 0; transition: opacity .6s var(--ease); }
 .hilo-etq.visto { opacity: 1; }
 .lienzo.foco .hilo-g:not(.activo) .hilo { opacity: .18; }
-.lienzo.foco .hilo-g:not(.activo) .hilo-etq { opacity: .2; }
+.lienzo.foco .hilo-etq:not(.activo) { opacity: .2; }
 .hilo-g.activo .hilo, .hilo-g:hover .hilo { stroke-width: 3; }
 
 /* Nodos */

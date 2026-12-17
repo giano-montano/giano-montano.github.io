@@ -72,7 +72,7 @@ const ideasDe = (idea: string) =>
 const colorIdea = Object.fromEntries(ideas.map((i) => [i.id, i.data.color]));
 
 type Pt = { x: number; y: number };
-type Seg = { id: string; idea: string; color: string; d: string; y1: number; y2: number; pts: [Pt, Pt, Pt, Pt]; etiqueta?: { x: number; y: number; texto: string; ancla: 'start' | 'end' } };
+type Seg = { id: string; idea: string; color: string; d: string; y1: number; y2: number; pts: [Pt, Pt, Pt, Pt] };
 const segmentos: Seg[] = [];
 const bez = (t: number, a: number, b: number, c: number, d: number) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d;
 for (const idea of ideas) {
@@ -95,13 +95,6 @@ for (const idea of ideas) {
       y2: b.y - b.r,
       pts: [a, c1, c2, b],
     };
-    if (k === 0) {
-      // la etiqueta va del lado libre: hacia el centro si el hilo corre por un borde, hacia afuera si no
-      const t = 0.3;
-      const x = bez(t, a.x, c1.x, c2.x, b.x);
-      const ancla = x < ANCHO / 2 ? 'end' : 'start';
-      seg.etiqueta = { x: x + (ancla === 'end' ? -10 : 10), y: bez(t, a.y, c1.y, c2.y, b.y), texto: idea.data.titulo, ancla };
-    }
     segmentos.push(seg);
   });
 }
@@ -122,6 +115,39 @@ const ocupado = Object.entries(LAYOUT).flatMap(([id, { x, y, r, lado }]) => {
   return zonas;
 });
 const libre = (x: number, y: number) => !ocupado.some((o) => x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1);
+
+/**
+ * El nombre de cada idea, una sola vez, donde empieza su hilo. Va en una capa sobre nodos e hilos
+ * (con halo del suelo) y se busca un punto del primer tramo donde no tape un nodo, un bloque ni el hero.
+ */
+type Caja = { x0: number; y0: number; x1: number; y1: number };
+const HERO: Caja = { x0: 0, y0: 150, x1: 780, y1: 560 };
+const choca = (c: Caja, o: Caja) => c.x0 < o.x1 && c.x1 > o.x0 && c.y0 < o.y1 && c.y1 > o.y0;
+const cajasEtq: Caja[] = [];
+const etiquetas = ideas.flatMap((idea) => {
+  const s = segmentos.find((x) => x.idea === idea.id);
+  if (!s) return [];
+  const [a, c1, c2, b] = s.pts;
+  const ancho = idea.data.titulo.length * 8.2; // Martian Mono a 11.5 px
+  let elegida: { x: number; y: number; ancla: 'start' | 'end'; caja: Caja } | null = null;
+  for (const t of [0.3, 0.4, 0.22, 0.5, 0.6, 0.16, 0.7]) {
+    const x = bez(t, a.x, c1.x, c2.x, b.x), y = bez(t, a.y, c1.y, c2.y, b.y);
+    // primero el lado libre: hacia el centro si el hilo corre por un borde, hacia afuera si no
+    const preferida = x < ANCHO / 2 ? 'end' : 'start';
+    for (const ancla of [preferida, preferida === 'end' ? 'start' : 'end'] as const) {
+      const tx = x + (ancla === 'end' ? -10 : 10);
+      const caja = { x0: ancla === 'end' ? tx - ancho : tx, x1: ancla === 'end' ? tx : tx + ancho, y0: y - 14, y1: y + 6 };
+      if (caja.x0 < 0 || caja.x1 > ANCHO) continue;
+      if ([...ocupado, HERO, ...cajasEtq].some((o) => choca(caja, o))) continue;
+      elegida = { x: tx, y, ancla, caja };
+      break;
+    }
+    if (elegida) break;
+  }
+  if (!elegida) return [];
+  cajasEtq.push(elegida.caja);
+  return [{ idea: idea.id, color: idea.data.color, titulo: idea.data.titulo, x: elegida.x, y: elegida.y, ancla: elegida.ancla, y1: s.y1 }];
+});
 const usados: Pt[] = [];
 const cuentas = chicos
   .filter((p) => p.data.ideas.length > 0)
@@ -133,7 +159,8 @@ const cuentas = chicos
       const [a, c1, c2, b] = tramos[(k + j) % tramos.length].pts;
       for (const t of [0.5, 0.36, 0.64, 0.24, 0.76, 0.14, 0.86]) {
         const x = bez(t, a.x, c1.x, c2.x, b.x), y = bez(t, a.y, c1.y, c2.y, b.y);
-        if (libre(x, y) && !usados.some((u) => Math.hypot(u.x - x, u.y - y) < 60)) {
+        const sobreEtq = cajasEtq.some((c) => x > c.x0 - 14 && x < c.x1 + 14 && y > c.y0 - 14 && y < c.y1 + 14);
+        if (libre(x, y) && !sobreEtq && !usados.some((u) => Math.hypot(u.x - x, u.y - y) < 60)) {
           usados.push({ x, y });
           return { p, idea, color: colorIdea[idea], x, y };
         }
@@ -158,6 +185,7 @@ const logro = (id: string) => logros.find((l) => l.id === id)?.data;
 const com = (id: string) => comunidad.find((c) => c.id === id)?.data;
 const MENORES: Record<string, string[][]> = {
   dsc: [['c', 'hackathon-ia'], ['c', 'vibecoding'], ['c', 'ieeextreme'], ['c', 'capacitacion-gestion'], ['c', 'capacitacion-intro']],
+  ieee: [['c', 'chatbot-rag']],
   lead: [['l', 'leadtech']],
   pucp: [['l', 'waimlap'], ['l', 'lab'], ['c', 'prisma']],
 };
@@ -235,11 +263,6 @@ const ideaTitulo = Object.fromEntries(ideas.map((i) => [i.id, i.data.titulo]));
                 <g class="hilo-g" data-idea={s.idea} style={`--c:var(--i-${s.color})`}>
                   <path class="hilo" d={s.d} pathLength="1" data-y1={s.y1} data-y2={s.y2} />
                   <path class="hilo-hit" d={s.d} data-idea={s.idea} data-titulo={ideaTitulo[s.idea]} />
-                  {s.etiqueta && (
-                    <text class="hilo-etq dato" x={s.etiqueta.x} y={s.etiqueta.y} text-anchor={s.etiqueta.ancla} data-y={s.y1}>
-                      {s.etiqueta.texto}
-                    </text>
-                  )}
                 </g>
               ))
             }
@@ -290,6 +313,15 @@ const ideaTitulo = Object.fromEntries(ideas.map((i) => [i.id, i.data.titulo]));
                   </g>
                 );
               })
+            }
+          </g>
+          <g class="etiquetas">
+            {
+              etiquetas.map((e) => (
+                <text class="hilo-etq dato" x={e.x.toFixed(1)} y={e.y.toFixed(1)} text-anchor={e.ancla} data-y={e.y1} data-idea={e.idea} style={`--c:var(--i-${e.color})`}>
+                  {e.titulo}
+                </text>
+              ))
             }
           </g>
         </svg>

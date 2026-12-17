@@ -10,8 +10,10 @@
   { "id": "capacitacion-gestion", "titulo": "Gestión de proyectos en DSC", "fecha": "jul 2026", "orden": 5,
     "detalle": "De la idea a la propuesta: problemática, alcance, hitos, perfiles y recursos. Práctica en FigJam y preparación de los pitches con los que se armaron los squads.",
     "enlace": { "tipo": "video", "url": "https://www.youtube.com/watch?v=iEdi0ZALHt4", "texto": "Ver el taller" } },
-  { "id": "prisma", "titulo": "Feria vocacional de Prisma", "fecha": "nov 2026", "orden": 6,
+  { "id": "chatbot-rag", "titulo": "Chatbot educativo con RAG", "fecha": "2025", "orden": 6,
+    "detalle": "Apoyé en un proyecto de investigación. Ahí conocí RAG y estudié cómo se evalúa, con Ragas." },
+  { "id": "prisma", "titulo": "Feria vocacional de Prisma", "fecha": "nov 2026", "orden": 7,
     "detalle": "Hablé a preuniversitarios sobre la carrera de Ingeniería Informática." },
-  { "id": "clases", "titulo": "Clases particulares de matemáticas", "fecha": "2022 – 2025", "orden": 7,
+  { "id": "clases", "titulo": "Clases particulares de matemáticas", "fecha": "2022 – 2025", "orden": 8,
     "detalle": "A estudiantes de secundaria, de forma independiente." }
 ]
