@@ -10,7 +10,8 @@ import Icono from './Icono.astro';
 type MedioDato =
   | { tipo: 'captura'; archivo: string; alt: string; dominio: string; nota?: string }
   | { tipo: 'video'; youtube: string; poster: string; titulo: string; vertical?: boolean }
-  | { tipo: 'diagrama'; archivo: string; alt: string; pie?: string };
+  | { tipo: 'diagrama'; archivo: string; alt: string; pie?: string }
+  | { tipo: 'foto'; archivo: string; alt: string; pie?: string };
 
 interface Props {
   medio: MedioDato;

@@ -35,6 +35,14 @@ const medio = z.discriminatedUnion('tipo', [
     alt: z.string(),
     dominio: z.string(),
     nota: z.string().optional(), // p. ej. «Datos de ejemplo»
+    /** Captura de teléfono: va angosta, de a dos. */
+    vertical: z.boolean().optional(),
+  }),
+  z.object({
+    tipo: z.literal('foto'),
+    archivo: z.string(),
+    alt: z.string(),
+    pie: z.string().optional(),
   }),
   z.object({
     tipo: z.literal('video'),
@@ -87,6 +95,8 @@ const proyectos = defineCollection({
       .array(z.object({ valor: z.string(), unidad: z.string().optional(), contexto: z.string() }))
       .default([]),
     decision: z.string().nullable().default(null),
+    /** Lo que aprendí, cuando el proyecto vale más por eso que por una decisión. */
+    aprendizaje: z.string().nullable().default(null),
     limites: z.string().nullable().default(null),
     stack: z.array(z.string()).default([]),
     medios: z.array(medio).default([]),

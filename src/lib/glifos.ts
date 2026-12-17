@@ -166,6 +166,15 @@ const G: Record<string, () => string> = {
     p.forEach(([x, y]) => { s += C(x, y, 6, 'none', `stroke="${INK}" stroke-width="1.6"`) + L(x * 0.72, y * 0.72, x * 0.35, y * 0.35, INK, 1.1, 'stroke-dasharray="2 3"'); });
     return s;
   },
+  // membresía: el carnet del titular y su familia colgando de él; la cuota, pagada
+  club() {
+    let s = R(-36, -32, 52, 32, 'none', `stroke="${INK}" stroke-width="1.6" rx="4"`);
+    s += C(-24, -16, 6, INK) + L(-12, -22, 8, -22, INK, 1.3) + L(-12, -15, 2, -15, INK, 1.3) + L(-12, -8, 6, -8, INK, 1.1);
+    s += L(-10, 0, -10, 12, INK, 1.2) + L(-28, 12, 8, 12, INK, 1.2);
+    [-28, -10, 8].forEach((x, i) => { s += L(x, 12, x, 18, INK, 1.2) + C(x, 24, 5, i === 2 ? 'none' : INK, i === 2 ? `stroke="${INK}" stroke-width="1.4" stroke-dasharray="2 2"` : ''); });
+    s += C(28, 8, 12, ACC) + `<path d="M22 8 L26 12 L34 3" fill="none" stroke="${PAPER}" stroke-width="2.4" stroke-linecap="round"/>`;
+    return s;
+  },
   // serie mensual con un pico
   kaggle() {
     const ys = [10, 6, 12, 4, 8, -22, 6, 10, 2, 8, 12, 4];

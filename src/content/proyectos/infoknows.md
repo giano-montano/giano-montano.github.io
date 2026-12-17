@@ -20,6 +20,8 @@ decision: "El LLM propone, pero no escribe. Lee el sílabo y sugiere temas, conc
 limites: "La anotación de referencia la redactó un LLM, la revisé yo y se contrastó con dos extracciones humanas independientes. Son 13 sílabos de un solo semestre. La demo corre en un laboratorio de AWS que se apaga, así que por ahora se enlaza el repo, que tiene capturas."
 stack: ["Python", "PydanticAI", "Docling", "OWL/HermiT", "Neo4j", "FastAPI", "Svelte", "D3", "Docker Compose", "Caddy", "AWS EC2"]
 medios:
+  - { tipo: captura, archivo: "infoknows-grafo.png", dominio: "infoknows · demo local", alt: "InfoKnows mostrando el grafo alrededor del tema Administración de memoria: su unidad, su sílabo, los temas vecinos y los siete conceptos que contiene." }
+  - { tipo: captura, archivo: "infoknows-auditoria.png", dominio: "infoknows · panel del operador", alt: "Auditoría de cierre de una corrida: cada regla de integridad con su enunciado y cero violaciones." }
   - { tipo: captura, archivo: "infoknows-antes.png", dominio: "infoknows · demo local", alt: "InfoKnows mostrando, para un tema, los conceptos que hace falta conocer antes." }
   - { tipo: diagrama, archivo: "infoknows-c4.png", alt: "Diagrama C4 de contenedores de InfoKnows: la aplicación web, la API, el worker de ingesta (único que escribe en el grafo), Neo4j y los almacenes de hechos, documentos y estado.", pie: "Modelo C4, vista de contenedores (del repo)." }
   - { tipo: captura, archivo: "infoknows-camino.png", dominio: "infoknows · demo local", alt: "InfoKnows mostrando el camino de cursos hasta un tema." }

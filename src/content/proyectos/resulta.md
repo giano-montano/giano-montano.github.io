@@ -11,4 +11,6 @@ miParte: "Producto y tecnología, con Renny: 11 de los 18 commits."
 elEquipo: "Breigzon lideró el equipo y Anthony llevó el negocio."
 stack: ["Python", "FastAPI", "Turso", "Groq"]
 limites: "El repo es privado, así que va sin enlace."
+ideas:
+  - { idea: agentes, porque: "un vendedor con IA que usa Sheets y Calendar como herramientas" }
 ---

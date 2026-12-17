@@ -1,7 +1,7 @@
 [
   { "id": "dsc", "organizacion": "DSC PUCP", "rol": "Vicepresidente de Tecnología", "desde": "dic 2025", "hasta": "hoy", "orden": 1,
     "resumen": "Dirección técnica de más de 80 miembros. Lidero DSC Consulting, su línea de servicios web.",
-    "proyectos": ["dsc-pucp", "hack-with-dsc", "certificados", "claudiomorro"] },
+    "proyectos": ["dsc-pucp", "hack-with-dsc", "claudiomorro"] },
   { "id": "igp", "organizacion": "Instituto Geofísico del Perú", "rol": "Practicante preprofesional", "desde": "ene 2026", "hasta": "mar 2026", "orden": 2,
     "resumen": "App y API para monitorear más de 50 instrumentos de la red LISN.",
     "proyectos": ["lisn-igp"] },

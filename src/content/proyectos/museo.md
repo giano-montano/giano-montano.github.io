@@ -20,10 +20,12 @@ decision: "Que 11 personas y sus agentes trabajaran sobre lo mismo. La arquitect
 limites: "Es un prototipo de curso desplegado en AWS Academy Learner Lab, no un sistema en producción. Las cifras son de laboratorio, con datos sintéticos."
 stack: ["TypeScript", "Node", "Hono", "React", "PostgreSQL", "AWS Lambda", "RDS", "S3", "Terraform", "GitHub Actions", "LikeC4"]
 medios:
+  - { tipo: video, youtube: "t1noDc0mua0", poster: "yt-museo.jpg", titulo: "Colecciones MATP: presentación final del equipo" }
   - { tipo: diagrama, archivo: "museo-c4.png", alt: "Diagrama C4 de despliegue: la SPA llama a la API en AWS Lambda, que usa PostgreSQL en RDS, un bucket de S3 y dos servicios externos de IA.", pie: "Modelo C4, vista de despliegue, generada desde el modelo LikeC4 del repo." }
 enlaces:
   - { tipo: repo, url: "https://github.com/giano-montano/sistema-guardian-mapache-dsc-de-gestion-de-colecciones" }
   - { tipo: documento, url: "https://github.com/giano-montano/sistema-guardian-mapache-dsc-de-gestion-de-colecciones/blob/main/AGENTS.md", texto: "Ver el AGENTS.md" }
+  - { tipo: video, url: "https://youtu.be/t1noDc0mua0" }
 ideas:
   - { idea: agentes, porque: "escribí el AGENTS.md del equipo" }
   - { idea: medir, porque: "pruebas de carga antes de fijar la arquitectura" }
