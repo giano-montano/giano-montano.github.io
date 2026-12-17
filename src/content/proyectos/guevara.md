@@ -14,6 +14,7 @@ resumen: "Web de una empresa de maquinaria para las industrias alimentaria y pl�
 miParte: "Diseño, desarrollo y despliegue. El sitio lleva mi crédito."
 cifras:
   - { valor: "22", unidad: "equipos", contexto: "en el catálogo, editables desde Pages CMS" }
+  - { valor: "100", unidad: "Lighthouse", contexto: "en rendimiento, accesibilidad, buenas prácticas y SEO, en móvil y escritorio (medido el 16/12/2026)" }
 decision: "Un sitio estático en Astro con Pages CMS: es ligero, y el administrador edita el contenido sin tocar código ni mantener un servidor. Al migrar, apunté el dominio a Cloudflare conservando los registros de correo, para no afectar las cuentas de la empresa."
 limites: null
 stack: ["Astro", "Pages CMS", "Cloudflare"]
