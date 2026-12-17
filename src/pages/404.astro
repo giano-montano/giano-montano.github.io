@@ -1,51 +1,33 @@
 ---
 import Base from '../layouts/Base.astro';
-import Icono from '../components/Icono.astro';
 ---
 
 <Base titulo="Página no encontrada · Giano Montaño" descripcion="Esta página no existe.">
   <main class="error">
-    <svg class="error-mapa" viewBox="0 0 300 160" aria-hidden="true">
-      <rect x="30" y="30" width="100" height="100" rx="18" fill="none" stroke="var(--linea)" stroke-width="1.5" />
-      <circle cx="80" cy="56" r="7" fill="var(--papel)" /><circle cx="104" cy="80" r="7" fill="var(--papel)" />
-      <circle cx="80" cy="104" r="7" fill="var(--papel)" /><circle cx="56" cy="80" r="7" fill="var(--papel)" />
-      <path d="M140 80 H210" stroke="var(--linea)" stroke-width="1.5" stroke-dasharray="6 5" />
-      <circle cx="245" cy="80" r="10" fill="var(--senal)" />
+    <svg class="error-grafo" viewBox="0 0 300 120" aria-hidden="true">
+      <path d="M40 60 C 90 20, 130 100, 170 60" fill="none" stroke="var(--i-grafos)" stroke-width="1.6" />
+      <path d="M170 60 H 250" fill="none" stroke="var(--linea)" stroke-width="1.6" stroke-dasharray="5 6" />
+      <circle cx="40" cy="60" r="22" fill="var(--suelo)" stroke="var(--tinta)" stroke-width="1.5" />
+      <circle cx="170" cy="60" r="14" fill="var(--suelo)" stroke="var(--tinta)" stroke-width="1.5" />
+      <circle cx="262" cy="60" r="9" fill="none" stroke="var(--acento)" stroke-width="2" stroke-dasharray="3 3" />
     </svg>
     <p class="error-cod dato">404</p>
-    <h1 class="error-t">Este punto se salió del mapa.</h1>
+    <h1 class="error-t">Este nodo no está en el grafo.</h1>
     <p class="error-d">La página que buscas no existe o cambió de lugar.</p>
-    <a class="pildora llena" href="/"><Icono nombre="volver" />Volver al mapa</a>
+    <a class="error-volver roll" href="/">← Volver al grafo</a>
   </main>
+  <script>
+    import { rodar, iniciarVivo } from '../scripts/vivo';
+    rodar(document);
+    iniciarVivo({ textos: '.error-cod, .error-t, .error-d, .error-volver' });
+  </script>
 </Base>
 
 <style>
-  .error {
-    min-height: 100svh;
-    display: grid;
-    place-content: center;
-    justify-items: start;
-    gap: 14px;
-    padding: 32px 20px;
-    max-width: 560px;
-    margin: 0 auto;
-  }
-  .error-mapa {
-    width: 240px;
-    margin-bottom: 12px;
-  }
-  .error-cod {
-    color: var(--papel-2);
-  }
-  .error-t {
-    font-weight: 900;
-    font-size: clamp(36px, 7vw, 56px);
-    line-height: 1;
-    letter-spacing: -0.03em;
-  }
-  .error-d {
-    color: var(--papel-2);
-    font-size: 17px;
-    margin-bottom: 8px;
-  }
+  .error { position: relative; z-index: 1; min-height: 100svh; display: grid; place-content: center; justify-items: start; gap: 14px; padding: 32px 22px; max-width: 620px; margin: 0 auto; }
+  .error-grafo { width: 280px; margin-bottom: 10px; overflow: visible; }
+  .error-cod { margin: 0; color: var(--tinta-2); }
+  .error-t { margin: 0; font-family: var(--f-display); font-weight: var(--display-peso); font-stretch: calc(var(--display-ancho) * 1%); font-variation-settings: 'wdth' var(--display-ancho); letter-spacing: var(--display-track); font-size: clamp(36px, 7vw, 56px); line-height: 1; }
+  .error-d { margin: 0 0 8px; color: var(--tinta-2); }
+  .error-volver { font-weight: 600; }
 </style>

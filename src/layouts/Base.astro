@@ -1,8 +1,8 @@
 ---
-import '../styles/global.css';
-import '../styles/sitio.css';
-import grotesk900 from '@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-900-normal.woff2?url';
-import grotesk400 from '@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-400-normal.woff2?url';
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/martian-mono';
+import '../styles/vivo.css';
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import { sitio } from '../lib/sitio';
 
 interface Props {
@@ -40,9 +40,8 @@ const personaLd = {
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#0F172A" />
-    <link rel="preload" href={grotesk900} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={grotesk400} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#EEEBE4" />
+    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_PE" />
@@ -59,6 +58,12 @@ const personaLd = {
     <script type="application/ld+json" set:html={JSON.stringify(personaLd)} />
   </head>
   <body class={clase}>
+    <canvas id="reticula" aria-hidden="true"></canvas>
     <slot />
+    <div class="cursor" id="cursor" aria-hidden="true">
+      <span class="c-anillo"></span>
+      <span class="c-punto"></span>
+      <span class="c-etq dato"></span>
+    </div>
   </body>
 </html>

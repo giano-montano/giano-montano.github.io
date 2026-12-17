@@ -75,13 +75,3 @@ export const sobreMi = {
     { titulo: 'Limpieza de la playa Agua Dulce', detalle: 'Voluntario con Ubuntu Perú, en enero de 2026.' },
   ],
 } as const;
-
-export const capitulos = [
-  { n: 1, id: 'equipos', titulo: 'En equipo', bajada: 'Proyectos con otras personas. En cada uno separo lo que hice yo de lo que hizo el equipo.' },
-  { n: 2, id: 'comunidad', titulo: 'Comunidad', bajada: 'En DSC PUCP y con otras agrupaciones: programas que ideé y coordiné, eventos y capacitaciones.' },
-  { n: 3, id: 'solo', titulo: 'Solo, de punta a punta', bajada: 'Proyectos que hice solo: requisitos, arquitectura, código y despliegue.' },
-  { n: 4, id: 'ideas', titulo: 'Ideas que se repiten', bajada: 'Las mismas ideas aparecen en proyectos distintos. Elige una para ver dónde.' },
-  { n: 5, id: 'tambien', titulo: 'También construí', bajada: 'Proyectos más chicos, hackathons y herramientas, con lo que hice en cada uno.' },
-  { n: 6, id: 'trayectoria', titulo: 'Trayectoria y logros', bajada: '' },
-  { n: 7, id: 'sobre-mi', titulo: 'Sobre mí', bajada: '' },
-] as const;

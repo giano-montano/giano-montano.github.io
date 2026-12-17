@@ -1,6 +1,6 @@
 # Giano Montaño · portafolio
 
-Un mapa de mis proyectos y de las ideas que se repiten entre ellos. Cada proyecto es una forma con un glifo que dibuja su mecanismo, y al lado va con qué lo hice y qué decidí. Cada idea es un punto de color unido a los proyectos que la usan.
+Un grafo vertical de mis proyectos que se descubre bajando. Cada proyecto es un nodo con un glifo que dibuja su mecanismo, y cada idea que se repite entre ellos es un hilo de color que pasa por los proyectos que la usan.
 
 **En vivo:** https://giano-montano.github.io
 
@@ -8,29 +8,31 @@ Un mapa de mis proyectos y de las ideas que se repiten entre ellos. Cada proyect
 
 - **Astro**, salida estática. Sin framework de UI.
 - **Contenido como datos.** Proyectos, ideas, experiencia, logros y comunidad viven en `src/content/` como Content Collections. Se referencian por ID con `reference()`, sin texto repetido.
-- **El grafo sale de las relaciones.** Cada proyecto declara sus ideas con un porqué (`ideas: [{ idea, porque }]`). Las aristas y los hilos del mapa se calculan de ahí en el build, y no hay aristas de relleno.
-- **El mapa es SVG estático**, generado en el build (`src/components/Mapa.astro`, `src/lib/mapa.ts`). Las posiciones de proyectos e ideas están compuestas a mano en los datos, no con un layout de fuerzas, y el build avisa si una arista cruza una etiqueta. Cada proyecto tiene un glifo que dibuja su mecanismo (`src/lib/glifos.ts`).
-- **JavaScript solo como mejora**, unos 2 KB comprimidos (`src/scripts/inicio.ts`): enciende el mapa según el capítulo y abre la hoja de cada proyecto. Sin JS, todo se lee: cada «Abrir» baja a su ficha.
-- **Casos de estudio** en `/proyectos/[slug]`, con View Transitions entre documentos.
+- **El grafo sale de las relaciones.** Cada proyecto declara sus ideas con un porqué (`ideas: [{ idea, porque }]`). Los hilos se calculan de ahí en el build; las posiciones de los nodos se componen a mano en `LAYOUT` (`src/pages/index.astro`). Cada proyecto tiene un glifo que dibuja su mecanismo (`src/lib/glifos.ts`).
+- **Movimiento con intención** (`src/scripts/`): Lenis para el scroll, los hilos que se dibujan al bajar, una hoja lateral con cámara para cada proyecto o idea, y un cursor propio con una retícula en canvas que se enciende a su alrededor sin ensuciar el texto (`vivo.ts`, compartido por todas las páginas).
+- **Piezas didácticas** en SVG animado (`src/components/Piezas.astro`) que explican la decisión de cada proyecto.
+- **Casos de estudio** en `/proyectos/[slug]`.
+- **Teléfono:** por debajo de 900 px, el grafo pasa a una columna y la hoja ocupa la pantalla.
 - **Open Graph por página**, generada en el build con satori y resvg (`src/pages/og/`).
-- **Accesibilidad:** contraste AA medido, navegación completa con teclado, foco visible y `prefers-reduced-motion`.
+- **Accesibilidad:** contraste AA medido, teclado (Enter abre, Esc cierra y devuelve el foco), foco visible y `prefers-reduced-motion`.
 
 ```
 src/
   content/            # colecciones: proyectos/*.md, ideas.json, experiencia.json…
   content.config.ts   # esquemas y relaciones
-  components/         # Mapa, Hoja, Glifo, Medio, Vecinos…
-  lib/                # geometría del mapa, glifos, datos del sitio
+  components/         # Piezas didácticas
+  lib/                # glifos, datos del sitio, textos
   pages/              # /, /proyectos/[slug], 404, og/, robots.txt
-  scripts/inicio.ts   # la única interacción de la home
+  scripts/            # inicio.ts (la home) y vivo.ts (cursor, retícula, texto que rueda)
+  styles/             # vivo.css (común), inicio.css, caso.css
 ```
 
 ### Agregar un proyecto
 
 1. Crea `src/content/proyectos/<id>.md` con su frontmatter (el esquema está en `src/content.config.ts`).
-2. Separa siempre `miParte` de `elEquipo`.
-3. Si va en el mapa, dale `posicion: { x, y, r }` (viewBox 1120×900), un `glifo` y, si es grande, una `ficha` y lo `destacado`. Corre el build: si una arista cruza algo, lo avisa y hay que mover la posición.
-4. Si lleva caso de estudio, pon `caso: true` y escribe el contexto en el cuerpo del Markdown. Para una presentación propia, declara `componente: Nombre` y crea `src/components/proyectos/Nombre.astro`.
+2. Declara sus `ideas` con un porqué: si comparte alguna, aparece como cuenta en ese hilo; si no, va al pie, en «Y también».
+3. Para que sea un nodo, agrégalo a `LAYOUT` en `src/pages/index.astro` con `{ x, y, r }`, y `lado` si lleva bloque de texto; dale un `glifo` y, si es grande, una `ficha`, lo `destacado` y una imagen en `MEDIO`. Revisa a 1440 px que nada choque.
+4. Si lleva caso de estudio, pon `caso: true` y escribe el contexto en el cuerpo del Markdown.
 
 ## Desarrollo
 
@@ -43,18 +45,17 @@ npm run build     # astro check + build
 npm run preview
 ```
 
-QA local (Edge con playwright-core):
+QA local (Edge con playwright-core), sobre `npm run preview`:
 
 ```sh
-node qa/render.mjs http://localhost:4321    # capturas a 1440, 1280 y 390
-node qa/interaccion.mjs                     # teclado, Esc, atrás, #p-id, ideas, video
+node qa/recorrido.mjs http://localhost:4321   # capturas a 1440 y en teléfono, hoja, ideas, casos, 404 y enlaces internos
 ```
 
 El despliegue a GitHub Pages lo hace `.github/workflows/deploy.yml` en cada push a `main`.
 
 ## Diseño
 
-La identidad visual está en [`DESIGN.md`](DESIGN.md): color, tipografía, formas por tipo de proyecto, gramática del mapa y la hoja de proyecto.
+La identidad visual está en [`DESIGN.md`](DESIGN.md): color, tipografía, el grafo, el cursor, los glifos, la hoja y el teléfono.
 
 ## Licencia
 
@@ -62,7 +63,7 @@ La identidad visual está en [`DESIGN.md`](DESIGN.md): color, tipografía, forma
 
 | Qué | Dónde | Licencia |
 |---|---|---|
-| Código: componentes, geometría del mapa, glifos, estilos, scripts y QA | todo lo demás | [MIT](LICENSE) |
+| Código: componentes, grafo, glifos, estilos, scripts y QA | todo lo demás | [MIT](LICENSE) |
 | Contenido: textos, datos de los proyectos, capturas, CV y foto | `src/content/`, `src/assets/`, `public/cv.pdf` | © 2026 Giano Montaño, todos los derechos reservados |
 
 Si quieres usar este sitio como base para el tuyo, adelante: toma el código, cambia el contenido por el tuyo y mantén el aviso de la licencia MIT.

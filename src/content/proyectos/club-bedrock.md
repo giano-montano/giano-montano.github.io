@@ -22,7 +22,6 @@ medios:
   - { tipo: captura, archivo: "bedrock-socio-familiares.png", dominio: "club bedrock · familiares", nota: "Datos de prueba", alt: "Gestión de familiares: cónyuge e hijos con su solicitud aprobada, y una solicitud de inclusión en revisión." }
   - { tipo: foto, archivo: "bedrock-poster.jpg", alt: "Póster de Club Bedrock en el Xpostem: descripción del sistema, las 9 personas del equipo, cómo se organizó en células de backend y frontend más un tester, el stack y el proyecto en cifras (65 historias de usuario y más de 1,500 commits).", pie: "Póster del Xpostem PUCP 2025-1" }
   - { tipo: captura, archivo: "bedrock-mem-operaciones.png", dominio: "club bedrock · membresías", nota: "Datos de prueba", alt: "Panel de membresías: buscar un socio y revisar solicitudes de suspensión pendientes, aprobadas o rechazadas." }
-enlaces:
-  - { tipo: repo, url: "https://github.com/VladCan/PrototipoArquitectura" }
+# TODO: enlazar el repo (VladCan/PrototipoArquitectura) si vuelve a ser público; el 17/12/2026 daba 404 por privado.
 glifo: club
 ---
