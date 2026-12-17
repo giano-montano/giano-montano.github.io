@@ -1,0 +1,17 @@
+[
+  { "id": "dsc", "organizacion": "DSC PUCP", "rol": "Vicepresidente de Tecnología", "desde": "dic 2025", "hasta": "hoy", "orden": 1,
+    "resumen": "Dirección técnica de más de 80 miembros. Lidero DSC Consulting, su línea de servicios web.",
+    "proyectos": ["dsc-pucp", "hack-with-dsc", "certificados", "claudiomorro"] },
+  { "id": "igp", "organizacion": "Instituto Geofísico del Perú", "rol": "Practicante preprofesional", "desde": "ene 2026", "hasta": "mar 2026", "orden": 2,
+    "resumen": "App y API para monitorear más de 50 instrumentos de la red LISN.",
+    "proyectos": ["lisn-igp"] },
+  { "id": "ieee", "organizacion": "IEEE CS PUCP", "rol": "Comisionado y miembro del Technical Committee", "desde": "mar 2025", "hasta": "hoy", "orden": 3,
+    "resumen": "Lideré el estudio de grafos narrativos, apoyé en IEEEXtreme y coordiné una ponencia en CS Week. Hice la web de INFOSOFT 2025 y la desplegué con NGINX en una máquina virtual que coordiné con la sección de Informática; la versión en Vercel queda como registro.",
+    "proyectos": ["narrativos"],
+    "enlace": { "tipo": "sitio", "url": "https://infosoft-2025-web.vercel.app/", "texto": "Ver la web de INFOSOFT 2025" } },
+  { "id": "fiee", "organizacion": "FIEE · UNMSM", "rol": "Desarrollador freelance", "desde": "mar 2025", "hasta": "oct 2025", "orden": 4,
+    "resumen": "FIEESoft, de punta a punta: un sistema de control patrimonial que reemplazó un Excel local.",
+    "proyectos": ["fieesoft"] },
+  { "id": "lead", "organizacion": "LEAD PUCP", "rol": "Miembro", "desde": "2026-1", "hasta": "2026-1", "orden": 5,
+    "resumen": "Unas 48 horas de formación en liderazgo y acción colectiva. Representé a LEAD en LEAD TECH, un debate interuniversitario de tecnología." }
+]

@@ -1,0 +1,17 @@
+[
+  { "id": "hackathon-ia", "titulo": "Hackathon IA PUCP 2026", "fecha": "2026", "orden": 1,
+    "detalle": "Coorganizador y consultor, entre DSC PUCP e IA-PUCP." },
+  { "id": "vibecoding", "titulo": "Torneo de Vibecoding", "fecha": "jun 2026", "orden": 2,
+    "detalle": "Lo organicé." },
+  { "id": "ieeextreme", "titulo": "IEEEXtreme 20.0", "fecha": "sep 2026", "orden": 3,
+    "detalle": "Representante de DSC y coorganizador con IEEE CS PUCP. También competí, por Perú." },
+  { "id": "capacitacion-intro", "titulo": "Introducción al desarrollo de software", "fecha": "may 2026", "orden": 4,
+    "detalle": "Capacitación interna en DSC PUCP, explicada con la analogía de un restaurante." },
+  { "id": "capacitacion-gestion", "titulo": "Gestión de proyectos en DSC", "fecha": "jul 2026", "orden": 5,
+    "detalle": "De la idea a la propuesta: problemática, alcance, hitos, perfiles y recursos. Práctica en FigJam y preparación de los pitches con los que se armaron los squads.",
+    "enlace": { "tipo": "video", "url": "https://www.youtube.com/watch?v=iEdi0ZALHt4", "texto": "Ver el taller" } },
+  { "id": "prisma", "titulo": "Feria vocacional de Prisma", "fecha": "nov 2026", "orden": 6,
+    "detalle": "Hablé a preuniversitarios sobre la carrera de Ingeniería Informática." },
+  { "id": "clases", "titulo": "Clases particulares de matemáticas", "fecha": "2022 – 2025", "orden": 7,
+    "detalle": "A estudiantes de secundaria, de forma independiente." }
+]

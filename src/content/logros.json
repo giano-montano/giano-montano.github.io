@@ -1,0 +1,11 @@
+[
+  { "id": "waimlap", "titulo": "Póster en WAIMLAp 2026, como primer autor", "fecha": "nov 2026", "orden": 1,
+    "detalle": "«ÑAN: From Syllabus PDFs to an Audited Knowledge Graph of the Computing Curriculum».",
+    "proyecto": "infoknows" },
+  { "id": "leadtech", "titulo": "2.º lugar en LEAD TECH 2026", "fecha": "oct 2026", "orden": 2,
+    "detalle": "Debate interuniversitario de tecnología, representando a LEAD PUCP con Winie Jaramillo y Jesús Oropeza, con Tamara Villena de coach. Nos tocaron la resurrección digital con IA (a favor) y la IA predictiva frente al criterio médico (en contra).",
+    "enlace": { "tipo": "post", "url": "https://lnkd.in/p/egBmGuqv", "texto": "Ver el post" } },
+  { "id": "lab", "titulo": "Finalistas del Laboratorio de Emprendimientos 2026", "fecha": "2026", "orden": 3,
+    "detalle": "Con Resulta, en un equipo de 4 (e-quipu).",
+    "proyecto": "resulta" }
+]
