@@ -1,0 +1,115 @@
+---
+/** «Se conecta con»: mini-mapa con los vecinos por idea, cada arista con su idea. */
+import type { CollectionEntry } from 'astro:content';
+import { glifo } from '../lib/glifos';
+import { contorno } from '../lib/mapa';
+
+interface Props {
+  proyecto: CollectionEntry<'proyectos'>;
+  todos: CollectionEntry<'proyectos'>[];
+  ideas: CollectionEntry<'ideas'>[];
+}
+const { proyecto: p, todos, ideas } = Astro.props;
+const mias = p.data.ideas.map((i) => i.idea.id);
+const titulo = Object.fromEntries(ideas.map((i) => [i.id, i.data.titulo]));
+const vecinos = todos
+  .filter((q) => q.id !== p.id && q.data.posicion)
+  .map((q) => ({ q, comunes: q.data.ideas.map((i) => i.idea.id).filter((k) => mias.includes(k)) }))
+  .filter((v) => v.comunes.length)
+  .sort((a, b) => b.comunes.length - a.comunes.length || Number(b.q.data.caso) - Number(a.q.data.caso))
+  .slice(0, 6);
+
+const W = 680, H = 470, cx = W / 2, cy = H / 2 - 10;
+const f = (n: number) => +n.toFixed(1);
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+let svg = '';
+const pos = vecinos.map((_, i) => {
+  const a = -Math.PI / 2 + ((i + 0.5) * 2 * Math.PI) / vecinos.length;
+  return { x: cx + Math.cos(a) * 240, y: cy + Math.sin(a) * 150 };
+});
+vecinos.forEach((v, i) => {
+  const { x, y } = pos[i];
+  const k = v.comunes[0];
+  const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
+  svg += `<path class="v-arista" style="--c:var(--i-${k})" d="M${f(cx + (dx / d) * 50)} ${f(cy + (dy / d) * 50)}L${f(x - (dx / d) * 44)} ${f(y - (dy / d) * 44)}"/>`;
+});
+vecinos.forEach((v, i) => {
+  const { x, y } = pos[i];
+  const href = v.q.data.caso ? `/proyectos/${v.q.id}/` : `/#p-${v.q.id}`;
+  const k = v.comunes[0];
+  const ideasTxt = `<tspan style="fill:var(--i-${k})">${esc(titulo[k])}</tspan>${v.comunes.length > 1 ? `<tspan class="v-sep"> +${v.comunes.length - 1}</tspan>` : ''}`;
+  svg += `<a class="v-nodo" href="${href}"><rect class="v-fondo" x="${f(x - 36)}" y="${f(y - 36)}" width="72" height="72" rx="14"/>${contorno(v.q.data.tipo, x, y, 26, 'v-contorno')}<g transform="translate(${f(x)} ${f(y)}) scale(0.48)">${glifo(v.q.data.glifo)}</g><text class="v-nombre" x="${f(x)}" y="${f(y + 52)}">${esc(v.q.data.corto ?? v.q.data.titulo)}</text><text class="v-ideas" x="${f(x)}" y="${f(y + 70)}">${ideasTxt}</text></a>`;
+});
+svg += `<g class="v-centro">${contorno(p.data.tipo, cx, cy, 40, 'v-contorno fuerte')}<g transform="translate(${cx} ${cy}) scale(0.72)">${glifo(p.data.glifo)}</g></g>`;
+---
+
+{
+  vecinos.length > 0 && (
+    <figure class="vecinos nocturno">
+      <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`Proyectos que comparten ideas con ${p.data.titulo}`} set:html={svg} />
+      <figcaption class="sr">
+        {vecinos.map((v) => `${v.q.data.titulo}: ${v.comunes.map((k) => titulo[k]).join(', ')}`).join('. ')}
+      </figcaption>
+    </figure>
+  )
+}
+
+<style>
+  .vecinos {
+    margin: 0;
+    border: 1px solid var(--papel-3);
+    border-radius: var(--r-hoja);
+    background: var(--noche);
+    color: var(--papel);
+    --glifo-acento: var(--senal);
+    --glifo-fondo: var(--noche);
+    --glifo-suave: var(--papel-2);
+  }
+  .vecinos svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .vecinos :global(.v-arista) {
+    stroke: var(--c);
+    stroke-width: 2;
+    stroke-dasharray: 6 5;
+    fill: none;
+  }
+  .vecinos :global(.v-ideas) {
+    font: 500 12px var(--f-dato);
+    text-anchor: middle;
+  }
+  .vecinos :global(.v-sep) {
+    fill: var(--papel-2);
+  }
+  .vecinos :global(.v-contorno) {
+    fill: none;
+    stroke: var(--linea);
+    stroke-width: 1.5;
+  }
+  .vecinos :global(.v-contorno.fuerte) {
+    stroke: var(--senal);
+    stroke-width: 2;
+  }
+  .vecinos :global(.v-fondo) {
+    fill: var(--noche);
+    stroke: transparent;
+    stroke-width: 2.5;
+  }
+  .vecinos :global(.v-nodo) {
+    outline: none;
+  }
+  .vecinos :global(.v-nodo:hover .v-fondo) {
+    stroke: var(--papel-2);
+  }
+  .vecinos :global(.v-nodo:focus-visible .v-fondo) {
+    stroke: var(--senal);
+  }
+  .vecinos :global(.v-nombre) {
+    font: 600 14px var(--f-texto);
+    fill: var(--papel);
+    text-anchor: middle;
+    text-decoration: underline;
+  }
+</style>
