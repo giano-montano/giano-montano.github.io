@@ -1,0 +1,152 @@
+---
+/**
+ * Piezas didácticas de la hoja: un dibujo que explica mejor que el texto.
+ * Cada una usa solo datos que ya están en la ficha del proyecto (src/content/proyectos).
+ * Se animan al abrir la hoja (la plantilla se clona cada vez, así que la animación corre de nuevo).
+ */
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+// Hack with DSC: 579 personas únicas; 134 fueron a dos o más actividades.
+const UNICOS = 579;
+const REPITEN = 134;
+const COLS = 29;
+---
+
+{
+  id === 'infoknows' && (
+    <figure class="pieza p-info">
+      <svg viewBox="0 0 560 230" role="img" aria-labelledby="p-info-t">
+        <title id="p-info-t">Cómo entra un sílabo al grafo: el LLM propone, las 15 reglas deciden, y si una falla se rechaza el documento entero.</title>
+        <g class="p-caja"><rect x="8" y="78" width="96" height="74" rx="6" /><text x="56" y="110">Sílabo</text><text x="56" y="128" class="p-sub">PDF</text></g>
+        <g class="p-caja"><rect x="150" y="78" width="112" height="74" rx="6" /><text x="206" y="110">LLM</text><text x="206" y="128" class="p-sub">propone</text></g>
+        <g class="p-caja p-acento"><rect x="308" y="70" width="104" height="90" rx="6" /><text x="360" y="108">15 reglas</text><text x="360" y="128" class="p-sub">deciden</text></g>
+        <g class="p-grafo">
+          <line x1="470" y1="96" x2="510" y2="80" /><line x1="470" y1="96" x2="496" y2="132" /><line x1="510" y1="80" x2="538" y2="112" /><line x1="496" y1="132" x2="538" y2="112" /><line x1="470" y1="96" x2="538" y2="112" />
+          <circle cx="470" cy="96" r="6" /><circle cx="510" cy="80" r="6" /><circle cx="496" cy="132" r="6" /><circle cx="538" cy="112" r="6" />
+          <text x="504" y="170" class="p-sub">818 nodos</text>
+        </g>
+        <path class="p-flujo" d="M104 115 H150" /><path class="p-flujo" d="M262 115 H308" /><path class="p-flujo" d="M412 115 H458" />
+        <path class="p-rechazo" d="M360 160 V196 H86 V152" />
+        <text x="222" y="216" class="p-sub p-rojo">si una falla, se rechaza el documento entero</text>
+        <circle class="p-token" r="5"><animateMotion dur="3.2s" repeatCount="indefinite" path="M60 115 H500" /></circle>
+      </svg>
+    </figure>
+  )
+}
+
+{
+  id === 'hack-with-dsc' && (
+    <figure class="pieza p-hack">
+      <svg viewBox={`0 0 ${COLS * 14} ${Math.ceil(UNICOS / COLS) * 14}`} role="img" aria-labelledby="p-hack-t">
+        <title id="p-hack-t">579 puntos, uno por persona que fue a alguna actividad; 134 resaltados, los que fueron a dos o más.</title>
+        {Array.from({ length: UNICOS }, (_, i) => (
+          <circle cx={(i % COLS) * 14 + 7} cy={Math.floor(i / COLS) * 14 + 7} r="4.2" class={i < REPITEN ? 'p-repite' : ''} style={`--i:${i}`} />
+        ))}
+      </svg>
+      <figcaption class="dato">Cada punto es una persona: 579 en total. En color, las 134 que volvieron a otra actividad.</figcaption>
+    </figure>
+  )
+}
+
+{
+  id === 'club-bedrock' && (
+    <figure class="pieza p-club">
+      <svg viewBox="0 0 560 220" role="img" aria-labelledby="p-club-t">
+        <title id="p-club-t">La cuota del mes es la suma del costo de cada miembro activo de la membresía; el primer mes se prorratea por los días que faltan.</title>
+        {[
+          ['Titular', 150],
+          ['Cónyuge', 110],
+          ['Hijo', 70],
+          ['Hijo', 70],
+        ].map(([n, w], k) => (
+          <g class="p-miembro" style={`--i:${k}`}>
+            <circle cx="22" cy={36 + k * 46} r="12" />
+            <text x="44" y={41 + k * 46}>{n}</text>
+            <rect x="120" y={27 + k * 46} width={w} height="18" rx="3" />
+          </g>
+        ))}
+        <path class="p-suma" d="M290 36 C330 36 330 110 368 110 M290 82 C320 82 330 110 368 110 M250 128 C320 128 330 110 368 110 M250 174 C330 174 330 110 368 110" />
+        <rect class="p-total" x="372" y="92" width="168" height="36" rx="4" />
+        <text x="456" y="115" class="p-total-t">cuota del mes</text>
+        <text x="456" y="160" class="p-sub">el primer mes, prorrateada</text>
+        <text x="456" y="178" class="p-sub">por los días que faltan</text>
+      </svg>
+      <figcaption class="dato">Cómo se arma la cuota de una membresía (ilustrativo: los montos dependen del tipo de miembro).</figcaption>
+    </figure>
+  )
+}
+
+{
+  id === 'lisn-igp' && (
+    <figure class="pieza p-lisn">
+      <svg viewBox="0 0 560 196" role="img" aria-labelledby="p-lisn-t">
+        <title id="p-lisn-t">Cada 60 segundos se revisa cada instrumento. El primer ciclo solo registra. Solo se avisa cuando un instrumento pasa de en línea o en alerta a fuera de línea.</title>
+        {[1, 2, 3, 4, 5, 6].map((c, k) => (
+          <text x={128 + k * 62} y="18" class="p-sub">{k === 0 ? 'registra' : `${k}:00`}</text>
+        ))}
+        {[
+          ['on', 'on', 'on', 'on', 'on', 'on'],
+          ['on', 'on', 'warn', 'off', 'off', 'off'],
+          ['on', 'off', 'off', 'on', 'on', 'on'],
+        ].map((fila, f) => (
+          <g>
+            <text x="8" y={52 + f * 44} class="p-fila">Instrumento {f + 1}</text>
+            {fila.map((e, k) => {
+              const aviso = k > 0 && e === 'off' && fila[k - 1] !== 'off';
+              return (
+                <g style={`--i:${k}`} class="p-celda">
+                  <rect x={100 + k * 62} y={34 + f * 44} width="54" height="28" rx="4" class={`p-${e}${k === 0 ? ' p-primero' : ''}`} />
+                  {aviso && <circle cx={127 + k * 62} cy={48 + f * 44} r="9" class="p-ping" />}
+                </g>
+              );
+            })}
+          </g>
+        ))}
+        <rect class="p-barrido" x="96" y="26" width="3" height="140" />
+        <text x="100" y="184" class="p-sub p-izq">verde, en línea · amarillo, alerta · rojo, fuera de línea</text>
+        <text x="100" y="202" class="p-sub p-izq">el pulso es la notificación push a igp-alerts</text>
+      </svg>
+    </figure>
+  )
+}
+
+{
+  id === 'rag-ablation' && (
+    <figure class="pieza p-barras">
+      <svg viewBox="0 0 560 200" role="img" aria-labelledby="p-rag-t">
+        <title id="p-rag-t">Con un resumen por fragmento, Recall@5 sube de 0.41 a 0.56 y MRR de 0.47 a 0.74.</title>
+        {[
+          ['Recall@5', 0.41, 0.56],
+          ['MRR', 0.47, 0.74],
+        ].map(([n, a, b], k) => (
+          <g transform={`translate(${40 + k * 270} 0)`}>
+            <rect class="p-antes" x="0" y={170 - (a as number) * 200} width="70" height={(a as number) * 200} style="--i:0" />
+            <rect class="p-despues" x="86" y={170 - (b as number) * 200} width="70" height={(b as number) * 200} style="--i:1" />
+            <text x="35" y={162 - (a as number) * 200} class="p-num">{String(a).replace('0.', '.')}</text>
+            <text x="121" y={162 - (b as number) * 200} class="p-num">{String(b).replace('0.', '.')}</text>
+            <text x="78" y="192" class="p-sub">{n}</text>
+          </g>
+        ))}
+      </svg>
+      <figcaption class="dato">Gris: sin enriquecer. En color: con un resumen por fragmento.</figcaption>
+    </figure>
+  )
+}
+
+{
+  id === 'guevara' && (
+    <figure class="pieza p-faro">
+      <div class="p-faros">
+        {['Rendimiento', 'Accesibilidad', 'Buenas prácticas', 'SEO'].map((n, k) => (
+          <div style={`--i:${k}`}>
+            <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" class="p-aro-f" /><circle cx="40" cy="40" r="34" class="p-aro" pathLength="1" transform="rotate(-90 40 40)" /><text x="40" y="47">100</text></svg>
+            <span class="dato">{n}</span>
+          </div>
+        ))}
+      </div>
+      <figcaption class="dato">Lighthouse en móvil y escritorio, medido el 16/12/2026.</figcaption>
+    </figure>
+  )
+}
