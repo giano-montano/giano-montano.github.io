@@ -15,29 +15,34 @@ import Piezas from '../components/Piezas.astro';
 import Base from '../layouts/Base.astro';
 import '../styles/inicio.css';
 
-/** Posiciones compuestas a mano sobre un lienzo de 1200 de ancho. lado: dónde va el texto de los grandes. */
+/**
+ * Posiciones compuestas a mano sobre un lienzo de 1200 de ancho. lado: dónde va el texto de los grandes.
+ * Primero los pesos pesados (tesis, IGP, FIEESoft, Museo, DSC) y, entre ellos, los chicos que les son
+ * cercanos, para dar aire: Synapse y Grafos narrativos junto a la tesis; el agente de DSC y Leo junto a DSC.
+ */
 const LAYOUT: Record<string, { x: number; y: number; r: number; lado?: 'izq' | 'der' }> = {
-  claudiomorro: { x: 860, y: 250, r: 30 },
-  museo: { x: 930, y: 780, r: 58, lado: 'izq' },
-  kallpaquest: { x: 150, y: 1060, r: 24 },
-  'reading-companion': { x: 250, y: 1330, r: 54, lado: 'der' },
-  'rag-ablation': { x: 1080, y: 1690, r: 22 },
-  infoknows: { x: 880, y: 1900, r: 58, lado: 'izq' },
-  synapse: { x: 1110, y: 2190, r: 22 },
-  narrativos: { x: 320, y: 2400, r: 36, lado: 'der' },
-  clip: { x: 110, y: 2700, r: 22 },
-  enigma: { x: 640, y: 2800, r: 22 },
-  'club-bedrock': { x: 930, y: 3080, r: 46, lado: 'izq' },
-  fieesoft: { x: 320, y: 3500, r: 46, lado: 'der' },
-  'lisn-igp': { x: 930, y: 3920, r: 42, lado: 'izq' },
-  guevara: { x: 300, y: 4580, r: 54, lado: 'der' },
-  'ctrl-educa': { x: 900, y: 5000, r: 42, lado: 'izq' },
-  'hack-with-dsc': { x: 260, y: 5420, r: 46, lado: 'der' },
-  'dsc-pucp': { x: 860, y: 5840, r: 36, lado: 'izq' },
-  ideathon: { x: 420, y: 6240, r: 28, lado: 'der' },
+  synapse: { x: 1075, y: 250, r: 24 },
+  infoknows: { x: 879, y: 648, r: 60, lado: 'izq' },
+  narrativos: { x: 243, y: 1205, r: 38, lado: 'der' },
+  enigma: { x: 70, y: 1629, r: 22 },
+  'lisn-igp': { x: 960, y: 1760, r: 50, lado: 'izq' },
+  clip: { x: 354, y: 1861, r: 22 },
+  fieesoft: { x: 253, y: 2351, r: 50, lado: 'der' },
+  museo: { x: 960, y: 2865, r: 58, lado: 'izq' },
+  kallpaquest: { x: 121, y: 3311, r: 24 },
+  'hack-with-dsc': { x: 287, y: 3351, r: 50, lado: 'der' },
+  claudiomorro: { x: 70, y: 3462, r: 26 },
+  'dsc-pucp': { x: 888, y: 3769, r: 40, lado: 'izq' },
+  'leo-bot': { x: 1021, y: 4042, r: 26 },
+  ideathon: { x: 240, y: 4299, r: 28, lado: 'der' },
+  'reading-companion': { x: 960, y: 4865, r: 54, lado: 'izq' },
+  'rag-ablation': { x: 70, y: 5383, r: 22 },
+  guevara: { x: 340, y: 5423, r: 54, lado: 'der' },
+  'ctrl-educa': { x: 885, y: 5975, r: 42, lado: 'izq' },
+  'club-bedrock': { x: 271, y: 6396, r: 40, lado: 'der' },
 };
 const ANCHO = 1200;
-const ALTO = 6680;
+const ALTO = 6816;
 const ANCHO_BLOQUE = 360;
 
 /** Un medio por proyecto grande, si hay. Con video, la miniatura lleva al video. `par`: dos capturas de teléfono. */
@@ -60,7 +65,7 @@ const archivos = import.meta.glob<{ default: ImageMetadata }>('../assets/medios/
 const imagen = (n: string) => archivos[`../assets/medios/${n}`]?.default;
 
 /** Desvío horizontal de cada hilo, para que no corran todos por el mismo sitio. */
-const DESVIO: Record<string, number> = { agentes: -70, ia: 90, grafos: -120, rag: 60, medir: 140, nube: -30, cms: 110, guiar: -160 };
+const DESVIO: Record<string, number> = { agentes: 60, ia: -240, grafos: 169, rag: 240, medir: 150, nube: 231, cms: -204, guiar: -69 };
 
 const todos = await getCollection('proyectos');
 const proyectos = todos.filter((p) => LAYOUT[p.id]);
@@ -217,9 +222,13 @@ const nodos = proyectos
   .sort((a, b) => a.y - b.y);
 const ideaTitulo = Object.fromEntries(ideas.map((i) => [i.id, i.data.titulo]));
 
-/** En el teléfono el grafo es una sola columna: nodos y cuentas en el orden en que bajan por la página. */
+/**
+ * En el teléfono el grafo es una sola columna: nodos y cuentas en el orden en que bajan por la página.
+ * Un chico que acompaña al hero en escritorio va después del primer grande, que es el que abre.
+ */
+const primerGrande = nodos.find((n) => n.lado)?.y ?? 0;
 const enColumna = [
-  ...nodos.map((n) => ({ p: n.p, y: n.y, r: n.r, grande: !!n.lado, cuenta: false })),
+  ...nodos.map((n) => ({ p: n.p, y: !n.lado && n.y < primerGrande ? primerGrande + 1 : n.y, r: n.r, grande: !!n.lado, cuenta: false })),
   ...cuentas.map((c) => ({ p: c.p, y: c.y, r: 0, grande: false, cuenta: true })),
 ].sort((a, b) => a.y - b.y);
 ---
@@ -240,7 +249,7 @@ const enColumna = [
       <div class="grafo" id="grafo" style={`--ancho:${ANCHO}px;--alto:${ALTO}px`}>
         <section class="hero" aria-label="Presentación">
           <h1 class="nombre"><span class="l">Giano</span><span class="l">Montaño</span></h1>
-          <p class="rol dato">{sitio.titular}</p>
+          <p class="rol dato">{sitio.titular}<span class="cargo">{sitio.cargo.rol}<span class="sep"> · </span><span class="org">{sitio.cargo.org}</span></span></p>
           <p class="tesis">{sitio.tesis}</p>
         </section>
 
@@ -325,7 +334,7 @@ const enColumna = [
               const destino = medio?.video ?? (p.data.caso ? `/proyectos/${p.id}/` : undefined);
               return (
                 <div class={`bloque ${izq ? 'a-der' : ''}`} data-for={p.id} style={`left:${left}px;top:${y - r + 4}px;width:${ANCHO_BLOQUE}px`}>
-                  <h2 class="b-t" data-abrir-proyecto={p.id}>{p.data.titulo}</h2>
+                  <h2 class="b-t" data-abrir-proyecto={p.id}>{p.data.titulo.split(' · ').map((t, i) => (i ? <><br />{t}</> : t))}</h2>
                   <p class="b-ficha dato">{p.data.ficha ?? p.data.contexto}</p>
                   {p.data.destacado && <p class="b-dest">{p.data.destacado}</p>}
                   {img && (

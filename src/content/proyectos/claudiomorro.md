@@ -1,5 +1,6 @@
 ---
 titulo: "claudiomorro"
+corto: "Agente de DSC"
 tipo: cliente
 capitulo: 5
 orden: 1

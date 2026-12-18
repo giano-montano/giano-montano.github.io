@@ -62,7 +62,9 @@ Un color por idea, todos con 4.5:1 o más sobre el suelo, porque sus nombres van
 
 ## 5. El grafo
 
-- Lienzo de 1200 px de ancho; las posiciones de los nodos se componen a mano en `LAYOUT` (`src/pages/index.astro`). `lado` dice de qué lado va el bloque de texto de los grandes.
+- Lienzo de 1200 px de ancho; las posiciones de los nodos están en `LAYOUT` (`src/pages/index.astro`). `lado` dice de qué lado va el bloque de texto de los grandes.
+- **El orden cuenta:** primero los pesos pesados (la tesis, IGP, FIEESoft, Museo, DSC) y, entre ellos, los chicos que les son cercanos, para dar aire: Synapse y Grafos narrativos junto a la tesis; el agente de DSC y Leo junto a DSC. Club Bedrock va al final.
+- Con el orden y los lados fijos, la `y` exacta y el desvío de cada hilo se ajustaron midiendo cuánto hilo pasa por encima de los títulos (pesa más) y de las capturas, sin dejar huecos grandes.
 - Los hilos se calculan por idea en el build, con un desvío propio para que no corran todos por el mismo sitio.
 - Los nombres de las ideas van en una capa encima de hilos y nodos, con un halo del color del suelo, en un punto de su primer tramo que no tape nada.
 - Las cuentas eligen solas un punto libre de su hilo; lo que no comparte ninguna idea va al pie, en «Y también».
@@ -92,7 +94,8 @@ Viven en `src/lib/glifos.ts` (viewBox -50..50). Se pintan con `currentColor` y `
 | Ctrl+Educa | Propuesta → respuesta con check | Que ninguna propuesta quede sin respuesta |
 | KallpaQuest | Personaje en pixel art | El juego |
 | Grafos narrativos | Dos grafos iguales: txt = { } | El formato no cambió el resultado |
-| claudiomorro | Prompt de terminal dentro de un chat | Agentes de código detrás de un bot |
+| claudiomorro («Agente de DSC») | Prompt de terminal dentro de un chat | Agentes de código detrás de un bot |
+| Leo bot | Lista de palabras y nube de puntos que se funden en un globo | RAG híbrido: BM25 y embeddings |
 | LISN · IGP | Arco de 50 instrumentos | La red de instrumentos |
 | CLIP | Imagen ↔ texto | Búsqueda cruzada |
 | RAG Ablation | Dos barras: .41 → .56 | El resultado medido |

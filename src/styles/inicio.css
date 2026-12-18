@@ -19,6 +19,7 @@
 .nombre .c { display: inline-block; transform: translateY(105%); }
 .listo .nombre .c { transform: none; transition: transform 1.1s var(--ease); transition-delay: calc(120ms + var(--i) * 38ms); }
 .rol { margin: 34px 0 0; font-size: 13px; color: var(--tinta-2); }
+.rol .cargo { display: block; margin-top: 6px; }
 .tesis { margin: 10px 0 0; max-width: 470px; font-size: 22px; line-height: 1.3; font-weight: 500; }
 .rol, .tesis { opacity: 0; transform: translateY(12px); }
 .listo .rol, .listo .tesis { opacity: 1; transform: none; transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: .75s; }
@@ -258,6 +259,8 @@
   .lienzo, .bloque { display: none; }
   .hero { position: static; width: auto; padding-top: 108px; }
   .rol { margin-top: 26px; }
+  .rol .sep { display: none; }
+  .rol .org { display: block; }
   .tesis { font-size: 19px; }
 
   .movil { position: relative; z-index: 1; display: block; list-style: none; margin: 72px 0 0; padding: 0 22px; }

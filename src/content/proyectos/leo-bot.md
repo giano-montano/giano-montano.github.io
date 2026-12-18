@@ -11,6 +11,7 @@ miParte: "15 de los 16 commits. También hice el modelo 3D de Leo con IA, a trav
 decision: "Sin base vectorial: los embeddings viven en un archivo binario que se carga en memoria. La búsqueda combina BM25 y embeddings con RRF, un reranker ordena lo recuperado y un portón decide si hay contexto suficiente para responder o si toca decir que no sabe."
 limites: "El repo es privado, así que va sin enlace."
 stack: ["Next.js", "BM25", "RRF", "Groq", "Blender"]
+glifo: leo
 medios:
   - { tipo: captura, archivo: "leo.png", dominio: "leo-bot-lovat.vercel.app", alt: "Leo, un avatar 3D del presidente de DSC con la polera del club, junto a un chat que lo saluda: «¡Hey! Soy Leo, de DSC PUCP»." }
 enlaces:

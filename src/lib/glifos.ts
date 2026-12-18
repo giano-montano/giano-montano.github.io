@@ -181,6 +181,15 @@ const G: Record<string, () => string> = {
     const d = ys.map((y, i) => `${i ? 'L' : 'M'}${-38 + i * 7} ${y}`).join(' ');
     return L(-40, 24, 40, 24, INK, 1.2) + `<path d="${d}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>` + C(-3, -22, 3.5, ACC);
   },
+  // RAG híbrido: la búsqueda por palabras y la de significado se funden en una respuesta
+  leo() {
+    let s = L(-40, -24, -18, -24, INK, 1.4) + L(-40, -16, -22, -16, INK, 1.4) + L(-40, -8, -16, -8, INK, 1.4);
+    s += [[-36, 12], [-28, 12], [-20, 12], [-32, 21], [-24, 21]].map(([x, y]) => C(x, y, 2.6, INK)).join('');
+    s += L(-12, -16, -1, -3, INK, 1.1, 'stroke-dasharray="2 3"') + L(-14, 16, -1, 3, INK, 1.1, 'stroke-dasharray="2 3"');
+    s += C(2, 0, 4, ACC);
+    s += `<path d="M14 -18 H40 a4 4 0 0 1 4 4 V8 a4 4 0 0 1 -4 4 H26 L18 20 L19 12 H14 a4 4 0 0 1 -4 -4 V-14 a4 4 0 0 1 4 -4 Z" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    return s + L(17, -8, 37, -8, ACC, 1.5) + L(17, 0, 31, 0, ACC, 1.5);
+  },
 };
 
 export const tieneGlifo = (id?: string) => !!id && id in G;

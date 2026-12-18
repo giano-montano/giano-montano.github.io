@@ -3,6 +3,7 @@ export const sitio = {
   nombre: 'Giano Montaño',
   nombreCompleto: 'Giano Sebastian Montaño Cruz',
   titular: 'Full Stack & AI Engineering',
+  cargo: { rol: 'Vicepresidente de Tecnología', org: 'DSC PUCP' },
   formacion: 'Egresado de Ingeniería Informática, PUCP',
   tesis: 'Construyo con agentes de IA: yo decido la arquitectura, pongo las reglas y reviso.',
   linea:
