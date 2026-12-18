@@ -30,6 +30,28 @@ export const puntero = { x: -999, y: -999, mouse: false };
 addEventListener('pointermove', (e) => { puntero.x = e.clientX; puntero.y = e.clientY; puntero.mouse = e.pointerType === 'mouse'; }, { passive: true });
 document.addEventListener('pointerleave', () => { puntero.x = puntero.y = -999; });
 
+/* ---------- Correo ----------
+ * En escritorio, un mailto no hace nada si no hay un programa de correo configurado.
+ * Al hacer clic, además de abrirlo, copiamos la dirección y lo avisamos. */
+let copiadoHasta = 0;
+const aviso = document.createElement('p');
+aviso.className = 'aviso dato';
+aviso.setAttribute('role', 'status');
+document.body.append(aviso);
+let ocultarAviso = 0;
+document.addEventListener('click', (e) => {
+  const a = (e.target as Element | null)?.closest?.('a[href^="mailto:"]');
+  if (!a || !fino || !navigator.clipboard) return;
+  const correo = a.getAttribute('href')!.slice(7);
+  navigator.clipboard.writeText(correo).then(() => {
+    copiadoHasta = performance.now() + 1600;
+    aviso.textContent = `Correo copiado: ${correo}`;
+    aviso.classList.add('visible');
+    clearTimeout(ocultarAviso);
+    ocultarAviso = window.setTimeout(() => aviso.classList.remove('visible'), 2600);
+  }, () => {});
+});
+
 /** Hacia dónde va el anillo del cursor y cómo se ve. */
 export type Destino = { tx: number; ty: number; ts: number; modo: string; k: number; texto: string; color?: string };
 type Circulo = { x: number; y: number; r: number };
@@ -172,6 +194,7 @@ export function iniciarVivo(o: Opciones) {
       d = { tx: mx, ty: my, ts: 0.3, modo: el?.closest?.('.hoja') ? 'hoja' : 'libre', k: 0.2, texto: '' };
       const media = el?.closest?.('.b-media, .m-media');
       if (media) Object.assign(d, { ts: 0.84, modo: 'media', texto: (media as HTMLElement).dataset.etq || 'ver', k: 0.22 });
+      else if (el?.closest?.('a[href^="mailto:"]')) Object.assign(d, { ts: 0.5, modo: 'correo', texto: performance.now() < copiadoHasta ? 'copiado' : 'copiar' });
       else if (el?.closest?.('a, button, [data-abrir-proyecto]')) Object.assign(d, { ts: 0.5, modo: 'enlace' });
     }
     if (d.color) cursor!.style.setProperty('--c-idea', d.color);

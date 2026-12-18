@@ -56,6 +56,12 @@ main, .barra { position: relative; z-index: 1; }
 .cursor[data-modo='media'] .c-punto { opacity: 0; }
 .cursor[data-modo='media'] .c-etq { opacity: 1; color: var(--sobre-acento); }
 .cursor[data-modo='enlace'] .c-punto { opacity: 0; }
+.cursor[data-modo='correo'] .c-punto { opacity: 0; }
+.cursor[data-modo='correo'] .c-etq { opacity: 1; color: var(--acento); text-shadow: 0 0 4px var(--suelo), 0 0 8px var(--suelo), 0 0 2px var(--suelo); }
+
+/* Aviso al copiar el correo */
+.aviso { position: fixed; left: 50%; bottom: 28px; z-index: 90; margin: 0; padding: 10px 16px; border-radius: 999px; background: var(--tinta); color: var(--suelo); pointer-events: none; opacity: 0; transform: translate(-50%, 8px); transition: opacity .25s var(--ease), transform .25s var(--ease); }
+.aviso.visible { opacity: 1; transform: translate(-50%, 0); }
 
 
 /* Galería de la hoja */
